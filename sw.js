@@ -2,7 +2,7 @@
 // - App shell is cached so the app opens instantly and offline.
 // - /api/* is NEVER cached: backups must always hit the network.
 // - Bump CACHE_VERSION to force clients to pick up a new index.html.
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE = 'income-tracker-' + CACHE_VERSION;
 // All paths are relative to the folder the app is installed in, so the app
 // works at the site root or under any sub-path (e.g. /income/).

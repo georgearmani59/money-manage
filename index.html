@@ -307,6 +307,11 @@ table.tbl-income .del-btn{width:34px;}
   display:flex; justify-content:space-between; align-items:center; margin:0 16px 12px; font-size:.8125rem; color:var(--indigo-t); font-weight:500;
 }
 
+.field input.sw{flex:none; width:51px; height:31px; padding:0; border-radius:16px; background:var(--fill2); position:relative; cursor:pointer; direction:ltr; margin-inline-start:auto; transition:background .2s ease;}
+.field input.sw::after{content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.25); transition:transform .2s ease;}
+.field input.sw:checked{background:var(--green);}
+.field input.sw:checked::after{transform:translateX(20px);}
+
 /* ---------- Buttons inside modals ---------- */
 .btn{
   flex:1; min-height:50px; border:none; border-radius:14px; padding:0 16px; cursor:pointer;
@@ -499,6 +504,7 @@ td.desc-cell{text-align:right; white-space:normal; min-width:90px; font-size:.87
   <div class="group-title">דוחות</div>
   <div class="list-group">
     <button class="list-row" id="statsBtn"><span class="row-icon ic-indigo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 16.5v-6M10 16.5v-12M15.5 16.5v-8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="row-title">סטטיסטיקה וחלוקה רבעונית</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="list-row" id="exportPdfBtn"><span class="row-icon ic-green"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.8h6l3.5 3.5v10.4a.8.8 0 01-.8.8H5.5a.8.8 0 01-.8-.8V3.6a.8.8 0 01.8-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.3 2.9v3.5h3.5M7.5 10.5h5M7.5 13.3h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="row-title">ייצוא ל-PDF</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="list-row" id="cashBoxRow"><span class="row-icon ic-orange"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5.5" width="15" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.1" fill="currentColor"/></svg></span><span class="row-title">מזומן שלא מופקד</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
@@ -550,7 +556,10 @@ td.desc-cell{text-align:right; white-space:normal; min-width:90px; font-size:.87
         </div>
       </div>
 
-      <div class="vat-preview" id="vatPreviewWrap"><span>מע״מ (18%)</span><span id="vatPreview">₪0.00</span></div>
+      <div class="form-group" id="grossGroup">
+        <div class="field"><label for="fGross">הסכום כולל מע״מ</label><input type="checkbox" class="sw" id="fGross"></div>
+      </div>
+      <div class="vat-preview" id="vatPreviewWrap"><span id="vatPreviewLbl">מע״מ (18%)</span><span id="vatPreview">₪0.00</span></div>
 
       <div class="form-group">
         <div class="field note">
@@ -1003,7 +1012,7 @@ function buildIncomeRows(){
       <td class="cum-cell">${numShort(cumVat)}</td>
       <td class="cum-cell">${numShort(cumInc)}</td>
       <td class="del-cell">${monthLocked ? ICON.lock : `<button class="del-btn" data-id="${e.id}" data-kind="income" aria-label="מחיקה">${ICON.trash}</button>`}</td></tr>`;
-    const note = (e.notes && e.notes.trim()) ? escapeHtml(e.notes) : '';
+    const note = [e.gross ? `שולם ${numShort(e.gross)} כולל מע״מ` : '', (e.notes && e.notes.trim()) ? e.notes : ''].filter(Boolean).map(escapeHtml).join(' · ');
     if(!isBank){
       html += `<tr class="sub-row ${dep ? 'dep' : 'cash'}"><td colspan="${COLS}"><div class="sub-line">
         <span>${note || (dep ? 'הופקד לבנק' : 'מזומן שטרם הופקד')}</span>
@@ -1154,15 +1163,32 @@ function setMethod(method){
   btnCash.setAttribute('aria-pressed', method === 'cash');
   updateVatPreview();
 }
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const grossGroup = document.getElementById('grossGroup');
+const fGross = document.getElementById('fGross');
+let grossMode = false;      // "the amount I type already includes VAT"
+function enteredAmounts(){
+  const v = parseFloat(document.getElementById('fAmount').value) || 0;
+  const useGross = grossMode && sheetKind === 'income' && selectedMethod === 'bank';
+  const net = useGross ? round2(v / (1 + VAT_RATE)) : v;
+  return {entered:v, net, vat: net * VAT_RATE, useGross};
+}
 function updateVatPreview(){
-  saveBtn.classList.toggle('dim', !(parseFloat(document.getElementById('fAmount').value) > 0));
+  const a = enteredAmounts();
+  saveBtn.classList.toggle('dim', !(a.entered > 0));
   const show = sheetKind === 'income' && selectedMethod === 'bank';
   vatWrap.style.display = show ? 'flex' : 'none';
+  grossGroup.style.display = show ? '' : 'none';
   if(show){
-    const amt = parseFloat(document.getElementById('fAmount').value) || 0;
-    document.getElementById('vatPreview').textContent = money(amt * VAT_RATE);
+    document.getElementById('vatPreviewLbl').textContent = a.useGross ? `ללא מע״מ ${money(a.net)} · מע״מ` : 'מע״מ (18%)';
+    document.getElementById('vatPreview').textContent = money(a.vat);
   }
 }
+fGross.addEventListener('change', ()=>{
+  grossMode = fGross.checked;
+  dbSet('pref:gross', grossMode ? '1' : '0');
+  updateVatPreview();
+});
 btnBank.addEventListener('click', ()=> setMethod('bank'));
 btnCash.addEventListener('click', ()=> setMethod('cash'));
 document.getElementById('fAmount').addEventListener('input', updateVatPreview);
@@ -1179,6 +1205,7 @@ function defaultDateFor(kind){
 const SHEET_TITLES = {income:'הכנסה חדשה', expense:'הוצאה חדשה', cashin:'הכנסת מזומן', cashout:'הוצאת מזומן'};
 function openSheet(kind){
   sheetKind = kind;
+  fGross.checked = grossMode;
   document.getElementById('sheetTitle').textContent = SHEET_TITLES[kind];
   document.getElementById('fDate').value = defaultDateFor(kind);
   document.getElementById('fAmount').value = '';
@@ -1224,7 +1251,9 @@ saveBtn.addEventListener('click', async ()=>{
     return;
   }
 
-  const entry = {id:newId(), date, method:selectedMethod, amount, notes};
+  const a = enteredAmounts();
+  const entry = {id:newId(), date, method:selectedMethod, amount: a.useGross ? a.net : amount, notes};
+  if(a.useGross) entry.gross = a.entered;   // what was actually paid, VAT included
   if(sheetKind === 'income' && selectedMethod === 'cash') entry.deposited = false;
 
   if(sheetKind === 'income'){
@@ -1418,6 +1447,231 @@ async function renderStatsPage(){
 async function openStatsPage(){ await renderStatsPage(); showPage(statsPage); }
 document.getElementById('statsBtn').addEventListener('click', openStatsPage);
 document.getElementById('statsClose').addEventListener('click', ()=> hidePage(statsPage));
+
+// ================= PDF EXPORT (no libraries: drawn on canvas, packed into a PDF) =================
+const PDFCFG = {W:1240, H:1754, M:70};   // A4 at ~150 dpi
+const PDF_FONT = '-apple-system, "SF Hebrew", "Helvetica Neue", Arial, sans-serif';
+
+function buildReportPages(keys, months){
+  const {W, H, M} = PDFCFG, CW = W - 2*M;
+  const pages = [];
+  let cv, ctx, y;
+  const newPage = ()=>{
+    cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.direction = 'rtl'; y = M; pages.push(cv);
+  };
+  const setFont = (w, s)=>{ ctx.font = `${w} ${s}px ${PDF_FONT}`; };
+  const text = (t, x, yy, o)=>{
+    o = o || {}; setFont(o.w || 400, o.s || 28);
+    ctx.fillStyle = o.color || '#111'; ctx.textAlign = o.align || 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(String(t), x, yy);
+  };
+  const fit = (t, maxW, w, s)=>{
+    setFont(w || 400, s || 26); t = String(t);
+    if(ctx.measureText(t).width <= maxW) return t;
+    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  };
+  const ensure = (h)=>{ if(y + h > H - M - 50) newPage(); };
+  const RH = 54;
+
+  function table(cols, rows, opt){
+    opt = opt || {};
+    const drawHead = ()=>{
+      ctx.fillStyle = '#EEF0F4'; ctx.fillRect(M, y, CW, RH);
+      let x = W - M;
+      cols.forEach(c=>{
+        const cx = c.align === 'center' ? x - c.w/2 : (c.align === 'left' ? x - c.w + 14 : x - 14);
+        text(c.label, cx, y + 36, {w:600, s:24, color:'#555', align: c.align === 'center' ? 'center' : (c.align === 'left' ? 'left' : 'right')});
+        x -= c.w;
+      });
+      y += RH;
+    };
+    ensure(RH * 3); drawHead();
+    rows.forEach(r=>{
+      if(y + RH > H - M - 50){ newPage(); drawHead(); }
+      if(r.fill){ ctx.fillStyle = r.fill; ctx.fillRect(M, y, CW, RH); }
+      let x = W - M;
+      r.cells.forEach((v, i)=>{
+        const c = cols[i];
+        const cx = c.align === 'center' ? x - c.w/2 : (c.align === 'left' ? x - c.w + 14 : x - 14);
+        const al = c.align === 'center' ? 'center' : (c.align === 'left' ? 'left' : 'right');
+        text(fit(v, c.w - 28, r.bold ? 700 : 400, 26), cx, y + 36, {w: r.bold ? 700 : 400, s:26, color: (r.colors && r.colors[i]) || r.color || '#111', align: al});
+        x -= c.w;
+      });
+      ctx.fillStyle = '#DDE0E6'; ctx.fillRect(M, y + RH - 1, CW, 1);
+      y += RH;
+    });
+    y += 18;
+  }
+  const heading = (t, s, color)=>{ ensure(90); text(t, W - M, y + 36, {w:700, s: s || 34, color: color || '#111'}); y += 58; };
+  const kv = (label, val, bold)=>{
+    ensure(RH);
+    text(label, W - M, y + 36, {w: bold ? 700 : 400, s:28});
+    text(val, M, y + 36, {w: bold ? 700 : 600, s:28, align:'left', color: String(val).indexOf('-') === 0 ? '#C0172B' : '#111'});
+    ctx.fillStyle = '#E3E5EA'; ctx.fillRect(M, y + RH - 1, CW, 1); y += RH;
+  };
+
+  newPage();
+  text('פנקס הכנסות', W - M, y + 44, {w:800, s:54});
+  y += 72;
+  const first = keys[0], last = keys[keys.length - 1];
+  text(keys.length === 1 ? monthTitle(first) : `${monthTitle(first)} – ${monthTitle(last)}`, W - M, y + 30, {s:32, color:'#666'});
+  y += 60;
+
+  const summaryRows = [];
+  keys.forEach((key, idx)=>{
+    const m = months[key];
+    const inc = totals(m.inc), exp = totals(m.exp);
+    const op = computeOpening(months, key);
+    const balBank = op.bank + inc.bank - exp.bank, balCash = op.cash + inc.cash - exp.cash;
+    summaryRows.push({key, income:inc.total, vat:inc.vat, exp:exp.total, net: inc.total - exp.total});
+
+    if(idx > 0){ newPage(); } else { ensure(400); }
+    heading(monthTitle(key), 42, '#0A57C2');
+    if(op.has) kv('יתרה מהחודש הקודם', moneyShort(op.total));
+
+    heading('הכנסות', 32, '#1E7B34');
+    const incRows = m.inc.map(e=>{
+      const amt = Number(e.amount)||0, isBank = e.method === 'bank';
+      return {cells:[fmtDate(e.date), isBank ? 'העברה' : (e.deposited ? 'מזומן · הופקד' : 'מזומן'), (e.gross ? `כולל מע״מ ${numShort(e.gross)}${e.notes ? ' · ' : ''}` : '') + (e.notes || ''), numShort(amt), isBank ? numShort(amt * VAT_RATE) : '—']};
+    });
+    incRows.push({bold:true, fill:'#F4F6F9', cells:['סה״כ', '', '', numShort(inc.total), numShort(inc.vat)]});
+    table([{label:'תאריך', w:150, align:'right'}, {label:'סוג', w:215, align:'right'}, {label:'הערות', w:355, align:'right'}, {label:'ללא מע״מ (₪)', w:195, align:'center'}, {label:'מע״מ (₪)', w:185, align:'center'}],
+      m.inc.length ? incRows : [{cells:['אין הכנסות החודש','','','','']}]);
+
+    heading('הוצאות', 32, '#B4153F');
+    const expRows = m.exp.map(e=> ({cells:[fmtDate(e.date), e.method === 'bank' ? 'בנק' : 'מזומן', e.notes || '', numShort(Number(e.amount)||0)]}));
+    expRows.push({bold:true, fill:'#F4F6F9', cells:['סה״כ', '', '', numShort(exp.total)]});
+    table([{label:'תאריך', w:150, align:'right'}, {label:'סוג', w:170, align:'right'}, {label:'הערות', w:600, align:'right'}, {label:'סכום (₪)', w:180, align:'center'}],
+      m.exp.length ? expRows : [{cells:['אין הוצאות החודש','','','']}]);
+
+    heading('סיכום החודש', 32);
+    kv('סה״כ הכנסות', moneyShort(inc.total));
+    kv('מע״מ לחודש', moneyShort(inc.vat));
+    kv('סה״כ הוצאות', moneyShort(exp.total));
+    kv('יתרת בנק', moneyShort(balBank));
+    kv('יתרת מזומן שלא הופקד', moneyShort(balCash));
+    kv('יתרה שעוברת לחודש הבא', moneyShort(balBank + balCash), true);
+  });
+
+  if(keys.length > 1){
+    newPage();
+    heading('סיכום התקופה', 42, '#0A57C2');
+    const rows = summaryRows.map(r=> ({cells:[monthTitle(r.key), numShort(r.income), numShort(r.vat), numShort(r.exp), numShort(r.net)]}));
+    const sum = f => summaryRows.reduce((a, r)=> a + r[f], 0);
+    rows.push({bold:true, fill:'#F4F6F9', cells:['סה״כ', numShort(sum('income')), numShort(sum('vat')), numShort(sum('exp')), numShort(sum('net'))]});
+    table([{label:'חודש', w:260, align:'right'}, {label:'הכנסות (₪)', w:210, align:'center'}, {label:'מע״מ (₪)', w:210, align:'center'}, {label:'הוצאות (₪)', w:210, align:'center'}, {label:'נטו (₪)', w:210, align:'center'}], rows);
+  }
+
+  const stamp = new Date().toLocaleDateString('he-IL');
+  pages.forEach((p, i)=>{
+    const c = p.getContext('2d');
+    c.direction = 'rtl'; c.fillStyle = '#888'; c.font = `400 22px ${PDF_FONT}`;
+    c.textAlign = 'right'; c.fillText(`הופק ב־${stamp}`, W - M, H - 40);
+    c.textAlign = 'left'; c.fillText(`עמוד ${i + 1} מתוך ${pages.length}`, M, H - 40);
+  });
+  return pages;
+}
+
+function pdfFromCanvases(canvases){
+  const enc = new TextEncoder();
+  const chunks = []; let len = 0; const offs = {};
+  const push = b => { if(typeof b === 'string') b = enc.encode(b); chunks.push(b); len += b.length; };
+  const n = canvases.length;
+  const PW = 595.28, PH = 841.89;
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  const begin = id => { offs[id] = len; push(`${id} 0 obj\n`); };
+  begin(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2); push(`<< /Type /Pages /Kids [${canvases.map((_, i)=> (5 + 3*i) + ' 0 R').join(' ')}] /Count ${n} >>\nendobj\n`);
+  canvases.forEach((cv, i)=>{
+    const bin = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for(let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    const img = 3 + 3*i, cont = 4 + 3*i, page = 5 + 3*i;
+    begin(img);
+    push(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`);
+    push(bytes); push('\nendstream\nendobj\n');
+    const stream = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    begin(cont); push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`);
+    begin(page); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${img} 0 R >> >> /Contents ${cont} 0 R >>\nendobj\n`);
+  });
+  const total = 3 + 3*n;
+  const xref = len;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let id = 1; id < total; id++) x += String(offs[id]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, {type:'application/pdf'});
+}
+
+async function openExportSheet(){
+  const months = await loadAllMonths();
+  const keys = Object.keys(months).filter(k=> months[k].inc.length || months[k].exp.length).sort().reverse();
+  if(!keys.length){ showToast('אין נתונים לייצוא'); return; }
+  const wrap = document.createElement('div');
+  wrap.className = 'confirm-backdrop sheet-mode';
+  wrap.innerHTML = `
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="ייצוא ל-PDF">
+      <h2 class="modal-title">ייצוא ל-PDF</h2>
+      <p class="hint-sm">בחרו חודש אחד או כמה חודשים. אחרי היצירה תבחרו לאן לשמור, למשל ״שמירה בקבצים״.</p>
+      <div class="btn-row" style="margin:0 0 10px;">
+        <button class="btn ghost" id="exNone" style="min-height:40px; font-size:.9375rem;">ניקוי</button>
+        <button class="btn ghost" id="exAll" style="min-height:40px; font-size:.9375rem;">כל החודשים</button>
+      </div>
+      <div class="form-group" id="exList" style="max-height:38vh; overflow-y:auto;">
+        ${keys.map(k=> `<div class="field"><label for="ex-${k}">${escapeHtml(monthTitle(k))}</label><input type="checkbox" class="sw" id="ex-${k}" data-k="${k}"${k === currentKey ? ' checked' : ''}></div>`).join('')}
+      </div>
+      <div class="confirm-actions" style="margin-top:14px;">
+        <button class="btn ghost" id="exClose">סגירה</button>
+        <button class="btn primary" id="exGo">יצירת PDF</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const close = ()=>{ if(wrap.parentNode) document.body.removeChild(wrap); };
+  wrap.addEventListener('click', e=>{ if(e.target === wrap) close(); });
+  wrap.querySelector('#exClose').addEventListener('click', close);
+  const boxes = ()=> Array.from(wrap.querySelectorAll('#exList input'));
+  const chosen = ()=> boxes().filter(b=> b.checked).map(b=> b.getAttribute('data-k')).sort();
+  const go = wrap.querySelector('#exGo');
+  let blob = null, fileName = '';
+  const sync = ()=>{ go.classList.toggle('dim', !blob && chosen().length === 0); };
+  boxes().forEach(b=> b.addEventListener('change', ()=>{ blob = null; go.textContent = 'יצירת PDF'; sync(); }));
+  wrap.querySelector('#exAll').addEventListener('click', ()=>{ boxes().forEach(b=> b.checked = true); blob = null; go.textContent = 'יצירת PDF'; sync(); });
+  wrap.querySelector('#exNone').addEventListener('click', ()=>{ boxes().forEach(b=> b.checked = false); blob = null; go.textContent = 'יצירת PDF'; sync(); });
+  sync();
+
+  go.addEventListener('click', async ()=>{
+    if(blob){            // step 2: hand the file to the iPhone share sheet (needs a fresh tap)
+      try{
+        const file = new File([blob], fileName, {type:'application/pdf'});
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+          await navigator.share({files:[file], title:'פנקס הכנסות'});
+          showToast('הקובץ נשמר'); close(); return;
+        }
+      }catch(e){ if(e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(()=> URL.revokeObjectURL(url), 2000);
+      showToast('הקובץ הורד'); close();
+      return;
+    }
+    const sel = chosen();
+    if(!sel.length){ showToast('נא לבחור חודש'); return; }
+    go.textContent = 'מכין…'; go.classList.add('dim');
+    await new Promise(r=> setTimeout(r, 40));
+    try{
+      const all = await loadAllMonths();
+      blob = pdfFromCanvases(buildReportPages(sel, all));
+      fileName = sel.length === 1 ? `income-${sel[0]}.pdf` : `income-${sel[0]}_${sel[sel.length-1]}.pdf`;
+      go.textContent = 'שמירה בקבצים'; go.classList.remove('dim');
+    }catch(e){
+      blob = null; go.textContent = 'יצירת PDF'; sync(); showToast('לא הצלחתי ליצור את הקובץ');
+    }
+  });
+}
+document.getElementById('exportPdfBtn').addEventListener('click', openExportSheet);
 
 // ================= END-TO-END ENCRYPTION =================
 // Data is encrypted in the browser before it ever reaches the server.
@@ -2028,6 +2282,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 (async function init(){
   applyTheme(await dbGet('pref:theme'));
+  grossMode = (await dbGet('pref:gross')) === '1';
   // ask iOS/Android not to evict this app's data under storage pressure
   try{
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
