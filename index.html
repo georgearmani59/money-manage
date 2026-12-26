@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<script>try{var t=localStorage.getItem('it:pref:theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>פנקס הכנסות</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="פנקס">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+/* ============================================================
+   iOS design language (Apple Human Interface Guidelines)
+   - System colors, with Dark Mode via prefers-color-scheme
+   - System font (SF), sizes in rem so Dynamic Type scales them
+   - Translucent materials, inset-grouped lists, 44pt targets
+   - Safe areas, reduced-motion, visible keyboard focus
+   ============================================================ */
+:root{
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Hebrew", "Helvetica Neue", system-ui, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* system colors */
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --indigo:#5856D6; --pink:#FF2D55;
+  /* accessible (text-safe) variants */
+  --green-t:#248A3D; --orange-t:#C93400; --red-t:#D70015; --indigo-t:#3634A3; --pink-t:#D30F45;
+  /* tinted fills */
+  --green-soft:rgba(52,199,89,.14); --orange-soft:rgba(255,149,0,.15); --red-soft:rgba(255,59,48,.12);
+  --indigo-soft:rgba(88,86,214,.12); --pink-soft:rgba(255,45,85,.12); --blue-soft:rgba(0,122,255,.12);
+
+  /* labels, separators, backgrounds */
+  --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.29);
+  --bg:#F2F2F7; --card:#FFFFFF;
+  --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2);
+  --material:rgba(242,242,247,.8);
+  --alert:rgba(255,255,255,.86); --thumb:#FFFFFF;
+  --scrim:rgba(0,0,0,.4); --toast:rgba(58,58,60,.94);
+}
+/* Dark palette applies when the system is dark (unless the user forced Light)... */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --indigo:#5E5CE6; --pink:#FF375F;
+    --green-t:#30D158; --orange-t:#FF9F0A; --red-t:#FF453A; --indigo-t:#7D7AFF; --pink-t:#FF375F;
+    --green-soft:rgba(48,209,88,.2); --orange-soft:rgba(255,159,10,.2); --red-soft:rgba(255,69,58,.2);
+    --indigo-soft:rgba(94,92,230,.24); --pink-soft:rgba(255,55,95,.2); --blue-soft:rgba(10,132,255,.2);
+    --label:#FFFFFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.65);
+    --bg:#000000; --card:#1C1C1E;
+    --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32);
+    --material:rgba(22,22,24,.74);
+    --alert:rgba(44,44,46,.88); --thumb:#636366;
+    --scrim:rgba(0,0,0,.55); --toast:rgba(99,99,102,.94);
+  }
+}
+/* ...or when the user chose Dark manually. Both also set color-scheme so native controls follow. */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --indigo:#5E5CE6; --pink:#FF375F;
+    --green-t:#30D158; --orange-t:#FF9F0A; --red-t:#FF453A; --indigo-t:#7D7AFF; --pink-t:#FF375F;
+    --green-soft:rgba(48,209,88,.2); --orange-soft:rgba(255,159,10,.2); --red-soft:rgba(255,69,58,.2);
+    --indigo-soft:rgba(94,92,230,.24); --pink-soft:rgba(255,55,95,.2); --blue-soft:rgba(10,132,255,.2);
+    --label:#FFFFFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.65);
+    --bg:#000000; --card:#1C1C1E;
+    --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.32);
+    --material:rgba(22,22,24,.74);
+    --alert:rgba(44,44,46,.88); --thumb:#636366;
+    --scrim:rgba(0,0,0,.55); --toast:rgba(99,99,102,.94);
+}
+:root[data-theme="light"]{ color-scheme: light; }
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{font-size:17px; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
+@supports (font: -apple-system-body){
+  html{font:-apple-system-body;}          /* Dynamic Type: rem units below scale with the user's text size */
+}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--label);}
+body{
+  font-family:var(--font); font-size:1rem; line-height:1.3;
+  -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+  display:flex; justify-content:center;
+}
+button{font-family:inherit; font-size:inherit; color:inherit;}
+button,input,textarea{-webkit-appearance:none; appearance:none;}
+:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+
+#app{
+  width:100%; max-width:560px; min-height:100vh; position:relative;
+  padding:0 0 16px;
+  padding:0 env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 16px) env(safe-area-inset-left,0px);
+}
+
+/* ---------- Navigation bar (translucent material) ---------- */
+.navbar{
+  position:sticky; top:0; z-index:30;
+  padding-top:0;
+  padding-top:env(safe-area-inset-top,0px);
+  background:var(--material);
+  -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid transparent; transition:border-color .2s ease;
+}
+.navbar.scrolled{border-bottom-color:var(--sep);}
+.navbar-inner{height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 6px;}
+.nav-btn{
+  width:44px; height:44px; border:none; background:none; border-radius:22px; cursor:pointer;
+  color:var(--blue); display:flex; align-items:center; justify-content:center; padding:0;
+}
+.nav-btn svg{width:12px; height:20px;}
+.nav-btn:active{opacity:.35;}
+.month-label{
+  position:relative; display:flex; align-items:center; justify-content:center; gap:5px;
+  height:44px; padding:0 10px; cursor:pointer; user-select:none; border-radius:10px;
+}
+.month-label .main{font-size:1rem; font-weight:600; letter-spacing:-.01em; white-space:nowrap;}
+.month-label svg{width:11px; height:7px; color:var(--label2);}
+.month-label:active{background:var(--fill);}
+#monthInput{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;}
+
+.page-head{padding:6px 20px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.theme-quick{width:44px; height:44px; flex:none; border:none; border-radius:22px; background:var(--fill); color:var(--blue); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;}
+.theme-quick svg{width:21px; height:21px;}
+.theme-quick:active{opacity:.4;}
+.large-title{margin:0; font-size:2rem; font-weight:700; line-height:1.12; letter-spacing:.01em;}
+
+/* ---------- Summary tiles ---------- */
+.summary{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px 16px 0;}
+.summary.two{grid-template-columns:repeat(2,1fr); padding-top:0;}
+.stat{background:var(--card); border-radius:16px; padding:12px 12px 11px; text-align:right; min-width:0;}
+.stat .lbl{font-size:.75rem; font-weight:500; color:var(--label2);}
+.stat .val{font-size:.9375rem; font-weight:600; margin-top:3px; letter-spacing:-.01em; white-space:nowrap;}
+.stat.bank .val{color:var(--green-t);}
+.stat.cash .val{color:var(--orange-t);}
+.stat.vat  .val{color:var(--indigo-t);}
+.stat.exp  .val{color:var(--pink-t);}
+
+/* ---------- Section headers ---------- */
+.section-title{
+  display:flex; align-items:center; gap:8px; margin:26px 20px 8px;
+  font-size:1.25rem; font-weight:700; letter-spacing:.005em;
+}
+.section-title .dot{width:10px; height:10px; border-radius:50%; display:inline-block;}
+
+main{padding:0 16px;}
+
+/* ---------- Inline status banners ---------- */
+.warn-banner, .lock-banner, .cloud-bar{
+  margin:8px 16px 0; background:var(--card); border-radius:14px; padding:11px 14px;
+  display:flex; align-items:center; gap:10px; font-size:.8125rem; line-height:1.35;
+}
+.warn-banner{background:var(--orange-soft); color:var(--orange-t);}
+.warn-banner svg, .lock-banner svg{width:18px; height:18px; flex:none;}
+.lock-banner{justify-content:space-between;}
+.lock-banner .lb-text{display:flex; align-items:center; gap:8px; color:var(--label); font-weight:500;}
+.lock-banner .lb-text svg{color:var(--orange);}
+.unlock-link, .cloud-bar button{
+  background:none; border:none; color:var(--blue); font-size:.8125rem; font-weight:500; cursor:pointer;
+  min-height:44px; margin:-12px -4px; padding:0 4px;
+}
+.unlock-link:active, .cloud-bar button:active{opacity:.35;}
+.cloud-bar{justify-content:space-between; color:var(--label2); font-weight:500;}
+.cloud-bar span{flex:1; min-width:0;}
+.cloud-bar button{flex:none; white-space:nowrap;}
+.cloud-bar span::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--label3); margin-left:8px; vertical-align:baseline;}
+.cloud-bar.ok span::before{background:var(--green);}
+.cloud-bar.syncing span::before{background:var(--orange);}
+.cloud-bar.err span::before{background:var(--red);}
+.cloud-bar.err{color:var(--red-t);}
+
+/* ---------- Tables, styled as inset-grouped lists ---------- */
+.table-wrap{
+  background:var(--card); border-radius:16px; overflow:auto; -webkit-overflow-scrolling:touch; max-height:52vh;
+}
+table{border-collapse:collapse; width:100%; table-layout:auto;}
+thead th{
+  position:sticky; top:0; z-index:3; background:var(--card);
+  font-size:.75rem; font-weight:500; color:var(--label2); padding:11px 3px 8px; white-space:nowrap; text-align:center;
+  box-shadow:inset 0 -.5px 0 var(--sep);
+}
+tbody td{
+  padding:12px 3px; text-align:center; white-space:nowrap; font-size:.9375rem;
+  box-shadow:inset 0 -.5px 0 var(--sep);
+}
+tbody tr:last-child td{box-shadow:none;}
+td.date-cell{font-weight:500;}
+td.bank-cell{color:var(--green-t); font-weight:600;}
+td.cash-cell{color:var(--orange-t); font-weight:600;}
+td.vat-cell{color:var(--indigo-t);}
+td.del-cell{width:40px; padding:0;}
+.del-btn{
+  width:44px; height:44px; border:none; background:none; cursor:pointer; color:var(--red);
+  display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:22px;
+}
+.del-btn svg{width:19px; height:19px;}
+.del-btn:active{background:var(--red-soft);}
+td.del-cell svg{width:15px; height:15px; color:var(--label3);}
+
+tr.note-row td{
+  text-align:right; white-space:normal; padding:8px 14px 10px; font-size:.8125rem; line-height:1.35;
+  box-shadow:inset 0 -.5px 0 var(--sep); border-right:3px solid transparent;
+}
+tr.note-row.bank td{background:var(--green-soft); color:var(--green-t); border-right-color:var(--green);}
+tr.note-row.cash td{background:var(--orange-soft); color:var(--orange-t); border-right-color:var(--orange);}
+
+.empty-row td{padding:26px 14px; color:var(--label2); white-space:normal; font-size:.9375rem; box-shadow:none;}
+
+tfoot{position:sticky; bottom:0; z-index:3;}
+tfoot td{
+  padding:12px 3px; text-align:center; white-space:nowrap; font-weight:700; font-size:.9375rem;
+  background:var(--card); box-shadow:inset 0 .5px 0 var(--sep);
+}
+tfoot td:first-child{font-size:.8125rem; font-weight:600; color:var(--label2);}
+tfoot tr.balance-row td, tfoot.balance td{background:var(--card); box-shadow:inset 0 .5px 0 var(--sep), inset 0 0 0 100px var(--fill);}
+tfoot td.neg{color:var(--red-t);}
+
+table.tbl-income tbody td, table.tbl-income tfoot td{font-size:.8125rem; padding-left:2px; padding-right:2px;}
+table.tbl-income thead th{font-size:.6875rem; white-space:normal; line-height:1.15; padding:9px 2px 7px;}
+table.tbl-income td.del-cell{width:34px;}
+table.tbl-income .del-btn{width:34px;}
+
+/* ---------- Buttons ---------- */
+.add-btn{
+  display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:50px; margin:12px 0 0;
+  background:var(--blue); color:#fff; border:none; border-radius:14px; font-size:1.0625rem; font-weight:600; cursor:pointer;
+}
+.add-btn svg{width:16px; height:16px;}
+.add-btn:active{opacity:.6;}
+
+#closeMonthArea{padding:22px 16px 0;}
+.list-group{background:var(--card); border-radius:14px; overflow:hidden; margin:0 16px;}
+#closeMonthArea .list-group{margin:0;}
+.list-row, .close-month-btn{
+  position:relative; display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:0 16px;
+  background:none; border:none; text-align:right; cursor:pointer; font-size:1rem; color:var(--label);
+}
+.list-row:active, .close-month-btn:active{background:var(--fill);}
+.list-row + .list-row::before{content:""; position:absolute; top:0; right:57px; left:0; height:.5px; background:var(--sep);}
+.row-icon{width:29px; height:29px; border-radius:7px; display:flex; align-items:center; justify-content:center; color:#fff; flex:none;}
+.row-icon svg{width:17px; height:17px;}
+.ic-blue{background:var(--blue);} .ic-green{background:var(--green);} .ic-orange{background:var(--orange);} .ic-indigo{background:var(--indigo);}
+.row-title{flex:1;}
+.row-chev{width:8px; height:14px; color:var(--label3); flex:none;}
+.close-month-btn{background:var(--card); border-radius:14px; text-align:right;}
+
+.group-title{font-size:.8125rem; color:var(--label2); margin:26px 32px 7px;}
+.group-foot{font-size:.8125rem; color:var(--label2); margin:8px 32px 0; line-height:1.35;}
+.list-group.pad{padding:12px;}
+.tip{padding:18px 32px 8px; font-size:.8125rem; color:var(--label2); text-align:center; line-height:1.4;}
+@media (display-mode: standalone){ .tip{display:none;} }
+
+/* ---------- Sheet (modal presentation) ---------- */
+.sheet-backdrop{position:fixed; inset:0; background:var(--scrim); z-index:40; opacity:0; pointer-events:none; transition:opacity .28s ease;}
+.sheet-backdrop.open{opacity:1; pointer-events:auto;}
+.sheet{
+  position:fixed; right:0; bottom:0; width:100%; z-index:41; display:flex; justify-content:center;
+  transform:translateY(105%); transition:transform .36s cubic-bezier(.32,.72,0,1); visibility:hidden;
+}
+.sheet.open{transform:translateY(0); visibility:visible;}
+.sheet-inner{
+  width:100%; max-width:560px; background:var(--bg); border-radius:22px 22px 0 0;
+  padding:6px 16px 34px; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px); max-height:92vh; overflow-y:auto;
+}
+.handle{width:36px; height:5px; background:var(--label3); border-radius:3px; margin:4px auto 6px;}
+.sheet-nav{display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:0 -8px 8px;}
+.sheet-nav h2{margin:0; font-size:1.0625rem; font-weight:600;}
+.nav-text{min-width:64px; min-height:44px; background:none; border:none; padding:0 8px; color:var(--blue); font-size:1.0625rem; cursor:pointer;}
+.nav-text.strong{font-weight:600;}
+.nav-text.dim{opacity:.4;}
+.nav-text:active{opacity:.35;}
+
+.seg-wrap{margin:4px 0 16px;}
+.method-toggle{display:flex; background:var(--fill); border-radius:9px; padding:2px; gap:0;}
+.method-btn{
+  flex:1; height:32px; border:none; background:none; border-radius:7px; cursor:pointer;
+  font-size:.8125rem; font-weight:500; color:var(--label); transition:background .2s ease, box-shadow .2s ease;
+}
+.method-btn.selected{background:var(--thumb); font-weight:600; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04);}
+
+.form-group{background:var(--card); border-radius:12px; overflow:hidden; margin:0 0 8px;}
+.field{display:flex; align-items:center; gap:12px; min-height:44px; padding:0 16px; background:var(--card); border-radius:12px; margin:0 0 10px;}
+.form-group .field{margin:0; border-radius:0; position:relative;}
+.form-group .field + .field::before{content:""; position:absolute; top:0; right:16px; left:0; height:.5px; background:var(--sep);}
+.field label{font-size:1.0625rem; color:var(--label); flex:none; margin:0;}
+.field input, .field textarea{
+  flex:1; min-width:0; border:none; background:none; color:var(--label); font-family:inherit; font-size:1.0625rem; padding:11px 0;
+  text-align:left; direction:ltr;
+}
+.field input::placeholder, .field textarea::placeholder{color:var(--label3);}
+.field input:focus, .field textarea:focus{outline:none;}
+.field input[type=date]{
+  flex:none; background:var(--fill); border-radius:8px; padding:6px 11px; min-height:34px; text-align:center; direction:ltr;
+}
+.field input[type=number]{-moz-appearance:textfield;}
+.field input[type=number]::-webkit-outer-spin-button, .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+.field.note{padding:0;}
+.field.note textarea{direction:rtl; text-align:right; padding:12px 16px; min-height:88px; resize:none; line-height:1.3;}
+
+.vat-preview{
+  display:flex; justify-content:space-between; align-items:center; margin:0 16px 12px; font-size:.8125rem; color:var(--indigo-t); font-weight:500;
+}
+
+/* ---------- Buttons inside modals ---------- */
+.btn{
+  flex:1; min-height:50px; border:none; border-radius:14px; padding:0 16px; cursor:pointer;
+  font-size:1.0625rem; font-weight:600; display:flex; align-items:center; justify-content:center;
+}
+.btn.primary{background:var(--blue); color:#fff;}
+.btn.ghost{background:var(--blue-soft); color:var(--blue);}
+.btn:active{opacity:.6;}
+.confirm-actions{display:flex; gap:10px;}
+
+/* ---------- Alert (centered, like UIAlertController) ---------- */
+.confirm-backdrop{
+  position:fixed; inset:0; z-index:60; background:var(--scrim); display:flex; align-items:center; justify-content:center;
+  padding:24px; animation:fade-in .2s ease;
+}
+.confirm-backdrop.sheet-mode{align-items:flex-end; padding:0;}
+.alert-box{
+  width:270px; max-width:100%; border-radius:14px; overflow:hidden; text-align:center;
+  background:var(--alert); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+  animation:alert-in .25s cubic-bezier(.2,.9,.3,1.1);
+}
+.alert-text{padding:19px 16px 17px;}
+.alert-title{font-size:1.0625rem; font-weight:600; line-height:1.25;}
+.alert-msg{font-size:.8125rem; margin-top:5px; line-height:1.35;}
+.alert-actions{display:flex; border-top:.5px solid var(--sep);}
+.alert-btn{flex:1; min-height:44px; background:none; border:none; color:var(--blue); font-size:1.0625rem; cursor:pointer;}
+.alert-btn + .alert-btn{border-right:.5px solid var(--sep);}
+.alert-btn.strong{font-weight:600;}
+.alert-btn.destructive{color:var(--red);}
+.alert-btn:active{background:var(--fill);}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes alert-in{from{opacity:0; transform:scale(1.12)}to{opacity:1; transform:scale(1)}}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+/* ---------- Cloud settings (presented as a sheet) ---------- */
+.modal-card{
+  width:100%; max-width:560px; background:var(--bg); border-radius:22px 22px 0 0; text-align:right;
+  padding:10px 16px 34px; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px); max-height:92vh; overflow-y:auto;
+  animation:sheet-in .36s cubic-bezier(.32,.72,0,1);
+}
+.modal-card .modal-title{margin:6px 0 14px; font-size:1.0625rem; font-weight:600; text-align:center;}
+.hint-sm{font-size:.8125rem; color:var(--label2); line-height:1.4; margin:0 4px 12px;}
+.hint-sm.warn-text{color:var(--red-t);}
+.key-box{
+  background:var(--card); border-radius:12px; padding:13px; font-family:var(--mono); font-size:.9375rem; word-break:break-all;
+  text-align:center; user-select:all; margin-bottom:10px; direction:ltr;
+}
+.ver-item{display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; background:var(--card); padding:0 16px; font-size:.9375rem; position:relative;}
+.ver-item + .ver-item::before{content:""; position:absolute; top:0; right:16px; left:0; height:.5px; background:var(--sep);}
+.ver-item:first-child{border-radius:12px 12px 0 0;} .ver-item:last-child{border-radius:0 0 12px 12px;} .ver-item:only-child{border-radius:12px;}
+.ver-item button{background:none; border:none; color:var(--blue); font-size:.9375rem; font-weight:500; min-height:44px; padding:0 6px; cursor:pointer;}
+
+
+/* ---------- First-run install guide (iPhone Safari only) ---------- */
+.install-card{margin:6px 16px 0; background:var(--card); border-radius:16px; padding:16px;}
+.install-head{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+.install-head img{width:44px; height:44px; border-radius:10px; flex:none;}
+.install-title{font-size:1.0625rem; font-weight:700;}
+.install-sub{font-size:.8125rem; color:var(--label2); margin-top:2px; line-height:1.3;}
+.install-steps{list-style:none; margin:6px 0 0; padding:0; counter-reset:st;}
+.install-steps li{counter-increment:st; display:flex; align-items:center; gap:12px; padding:9px 0; font-size:.9375rem; line-height:1.3; position:relative;}
+.install-steps li + li::before{content:""; position:absolute; top:0; right:36px; left:0; height:.5px; background:var(--sep);}
+.install-steps li::after{content:counter(st); order:-1; width:24px; height:24px; border-radius:12px; background:var(--blue-soft); color:var(--blue); font-weight:700; font-size:.8125rem; display:flex; align-items:center; justify-content:center; flex:none;}
+.install-steps svg{width:20px; height:20px; vertical-align:-4px; color:var(--blue); margin:0 2px;}
+.install-warn{margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--orange-soft); color:var(--orange-t); font-size:.8125rem; line-height:1.35;}
+.install-actions{display:flex; justify-content:flex-start; margin-top:8px;}
+.install-actions button{background:none; border:none; color:var(--blue); font-size:1rem; font-weight:600; min-height:44px; padding:0 4px; cursor:pointer;}
+.install-actions button:active{opacity:.35;}
+
+
+/* ---------- Header actions / full-screen pages ---------- */
+.head-actions{display:flex; gap:8px; flex:none;}
+.page-overlay{position:fixed; inset:0; z-index:35; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);}
+.page-overlay[hidden]{display:none;}
+.po-bar{position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:env(safe-area-inset-top,0px) 12px 0; background:var(--material); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);}
+.po-bar h2{margin:0; font-size:1.0625rem; font-weight:600;}
+.po-spacer{min-width:64px;}
+.po-body{max-width:560px; margin:0 auto; padding-bottom:20px;}
+.btn-row{display:flex; gap:10px; margin:12px 16px 0;}
+.btn-row .btn{min-height:48px; font-size:1rem;}
+.btn.exp{background:var(--pink-soft); color:var(--pink-t);}
+.opening-row td{background:var(--fill); font-weight:600; color:var(--label2);}
+td.num-sub{padding:7px 3px 6px;}
+.cell-sub{display:block; font-size:.6875rem; font-weight:500; color:var(--label2); margin-top:2px;}
+td.cum-cell{color:var(--label); font-weight:500;}
+tr.sub-row td{text-align:right; white-space:normal; padding:7px 12px 9px; box-shadow:inset 0 -.5px 0 var(--sep);}
+tr.sub-row.bank td{background:var(--green-soft); color:var(--green-t);}
+tr.sub-row.cash td{background:var(--orange-soft); color:var(--orange-t);}
+tr.sub-row.dep td{background:var(--green-soft); color:var(--green-t);}
+.sub-line{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.8125rem; line-height:1.35;}
+.mini-seg{display:inline-flex; background:var(--fill); border-radius:8px; padding:2px; flex:none;}
+.mini-seg button{height:30px; min-width:62px; border:none; background:none; border-radius:6px; font-size:.75rem; font-weight:500; color:var(--label); cursor:pointer; padding:0 8px;}
+.mini-seg button.on{background:var(--thumb); font-weight:700; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.sum-list .row-kv{display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:0 16px; position:relative; font-size:1rem;}
+.sum-list .row-kv + .row-kv::before{content:""; position:absolute; top:0; right:16px; left:0; height:.5px; background:var(--sep);}
+.sum-list .row-kv b{font-weight:600;}
+.sum-list .row-kv.total{background:var(--fill);}
+.sum-list .neg{color:var(--red-t);}
+td.in-cell{color:var(--green-t); font-weight:600;}
+td.out-cell{color:var(--pink-t); font-weight:600;}
+td.desc-cell{text-align:right; white-space:normal; min-width:90px; font-size:.875rem; padding-right:10px;}
+.tag-auto{display:block; font-size:.6875rem; color:var(--label2); font-weight:500; margin-top:1px;}
+/* statistics */
+.year-nav{display:flex; align-items:center; justify-content:center; gap:6px; margin:10px 0 0;}
+.year-nav b{font-size:1.25rem; min-width:80px; text-align:center;}
+.year-nav .nav-btn{width:44px; height:44px;}
+.bars{display:flex; align-items:flex-end; gap:5px; height:132px; padding:14px 12px 0; direction:rtl;}
+.bars .bar{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0;}
+.bars .bar i{display:block; width:100%; max-width:22px; background:var(--blue); border-radius:4px 4px 0 0; min-height:2px;}
+.bars .bar.zero i{background:var(--fill2);}
+.bars .bar span{font-size:.625rem; color:var(--label2); margin-top:4px; direction:rtl;}
+.bars-wrap{background:var(--card); border-radius:16px; margin:0 16px; padding-bottom:10px;}
+.bars-cap{font-size:.75rem; color:var(--label2); padding:12px 16px 0;}
+.q-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:0 16px;}
+.q-card{background:var(--card); border-radius:16px; padding:13px 14px;}
+.q-card .q-name{font-size:.8125rem; font-weight:600; color:var(--label2);}
+.q-card .q-val{font-size:1.125rem; font-weight:700; margin-top:3px;}
+.q-card .q-meta{font-size:.75rem; color:var(--label2); margin-top:6px; line-height:1.5;}
+.q-card .q-track{height:6px; border-radius:3px; background:var(--fill); margin-top:9px; overflow:hidden; direction:rtl;}
+.q-card .q-track i{display:block; height:100%; background:var(--blue); border-radius:3px;}
+.month-row{display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:8px 16px; background:none; border:none; text-align:right; cursor:pointer; position:relative; color:var(--label);}
+.month-row + .month-row::before{content:""; position:absolute; top:0; right:16px; left:0; height:.5px; background:var(--sep);}
+.month-row:active{background:var(--fill);}
+.month-row .mr-name{flex:1; font-weight:600;}
+.month-row .mr-name small{display:block; font-size:.75rem; font-weight:500; color:var(--label2); margin-top:2px;}
+.month-row .mr-val{font-weight:600; font-size:.9375rem;}
+.empty-note{padding:22px 16px; text-align:center; color:var(--label2); font-size:.9375rem;}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:24px; bottom:calc(env(safe-area-inset-bottom,0px) + 24px); transform:translateX(-50%) translateY(12px);
+  background:var(--toast); color:#fff; padding:11px 18px; border-radius:14px; font-size:.9375rem; font-weight:500; z-index:80;
+  opacity:0; transition:opacity .25s ease, transform .25s ease; pointer-events:none; max-width:calc(100% - 40px); text-align:center;
+  -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <button class="nav-btn" id="prevBtn" aria-label="החודש הקודם"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="month-label" id="monthLabel">
+        <span class="main"></span>
+        <svg viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="month" id="monthInput" aria-label="בחירת חודש">
+      </div>
+      <button class="nav-btn" id="nextBtn" aria-label="החודש הבא"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <h1 class="large-title">פנקס הכנסות</h1>
+    <div class="head-actions">
+      <button class="theme-quick" id="cashBoxBtn" aria-label="מזומן שלא מופקד"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.7a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 2.4h3l.45 1.95c.42.14.82.35 1.18.62l1.9-.62 1.5 2.6-1.5 1.34c.07.43.07.87 0 1.3l1.5 1.34-1.5 2.6-1.9-.62c-.36.27-.76.48-1.18.62l-.45 1.95h-3l-.45-1.95a4.9 4.9 0 01-1.18-.62l-1.9.62-1.5-2.6 1.5-1.34a4.9 4.9 0 010-1.3L3.47 6.94l1.5-2.6 1.9.62c.36-.27.76-.48 1.18-.62z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button class="theme-quick" id="themeQuick" aria-label="מצב לילה"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7.2 7.2 0 017.9 3.4a7.2 7.2 0 108.7 8.7z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <div id="installHelper"></div>
+  <div id="storageBanner"></div>
+  <div id="cloudBar"></div>
+  <div id="lockBar"></div>
+
+  <div class="summary" id="incomeSummary"></div>
+
+  <div class="section-title"><span class="dot" style="background:var(--green)"></span>הכנסות</div>
+  <main>
+    <div id="incomeTableArea"></div>
+    <button class="add-btn" id="addIncomeBtnMain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>הוספת הכנסה</span></button>
+  </main>
+
+  <div class="section-title"><span class="dot" style="background:var(--pink)"></span>הוצאות</div>
+  <div class="summary two" id="expenseSummary"></div>
+  <main style="padding-top:10px;">
+    <div id="expenseTableArea"></div>
+    <button class="add-btn exp" id="addExpenseBtnMain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>הוספת הוצאה</span></button>
+  </main>
+
+  <div id="monthSummary"></div>
+  <div id="closeMonthArea"></div>
+
+  <div class="group-title">דוחות</div>
+  <div class="list-group">
+    <button class="list-row" id="statsBtn"><span class="row-icon ic-indigo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 16.5v-6M10 16.5v-12M15.5 16.5v-8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="row-title">סטטיסטיקה וחלוקה רבעונית</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="list-row" id="cashBoxRow"><span class="row-icon ic-orange"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5.5" width="15" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.1" fill="currentColor"/></svg></span><span class="row-title">מזומן שלא מופקד</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <div class="group-title">מראה</div>
+  <div class="list-group pad">
+    <div class="method-toggle" id="themeSeg" role="group" aria-label="מראה">
+      <button type="button" class="method-btn" data-pref="auto">אוטומטי</button>
+      <button type="button" class="method-btn" data-pref="light">בהיר</button>
+      <button type="button" class="method-btn" data-pref="dark">כהה</button>
+    </div>
+  </div>
+  <div class="group-foot">״אוטומטי״ עוקב אחר הגדרת המכשיר. מצב כהה מתאים לשימוש בלילה.</div>
+
+  <div class="group-title">גיבוי ושחזור</div>
+  <div class="list-group">
+    <button class="list-row" id="cloudBtn"><span class="row-icon ic-blue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15.5a3.5 3.5 0 01-.4-6.97A4.5 4.5 0 0114.2 7.6 3.9 3.9 0 0114 15.5H6z" fill="currentColor"/></svg></span><span class="row-title">גיבוי בענן</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="list-row" id="exportBtn"><span class="row-icon ic-green"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3.5M6.6 6.7L10 3.3l3.4 3.4M5.2 9.5H4.8A1.8 1.8 0 003 11.3v4A1.8 1.8 0 004.8 17h10.4a1.8 1.8 0 001.8-1.7v-4a1.8 1.8 0 00-1.8-1.8h-.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="row-title">גיבוי לקובץ</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="list-row" id="importBtn"><span class="row-icon ic-orange"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.6 9.3l3.4 3.4 3.4-3.4M5.2 9.5H4.8A1.8 1.8 0 003 11.3v4A1.8 1.8 0 004.8 17h10.4a1.8 1.8 0 001.8-1.7v-4a1.8 1.8 0 00-1.8-1.8h-.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="row-title">שחזור מגיבוי</span><svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+
+  <div class="tip">הוסיפו את העמוד הזה למסך הבית (תפריט הדפדפן ← "הוסף למסך הבית") לשימוש נוח כמו אפליקציה.</div>
+
+  <div class="sheet-backdrop" id="backdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-inner">
+      <div class="handle"></div>
+      <div class="sheet-nav">
+        <button class="nav-text" id="cancelBtn">ביטול</button>
+        <h2 id="sheetTitle">הכנסה חדשה</h2>
+        <button class="nav-text strong dim" id="saveBtn">הוספה</button>
+      </div>
+
+      <div class="seg-wrap" id="segWrap">
+        <div class="method-toggle" role="group" aria-label="סוג">
+          <button type="button" class="method-btn bank-m" id="btnBank">העברה</button>
+          <button type="button" class="method-btn cash-m" id="btnCash">מזומן</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="field">
+          <label for="fDate">תאריך</label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="field">
+          <label for="fAmount">סכום (₪)</label>
+          <input type="number" id="fAmount" inputmode="decimal" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+
+      <div class="vat-preview" id="vatPreviewWrap"><span>מע״מ (18%)</span><span id="vatPreview">₪0.00</span></div>
+
+      <div class="form-group">
+        <div class="field note">
+          <textarea id="fNotes" rows="3" placeholder="הערות" aria-label="הערות"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-overlay" id="cashPage" aria-label="מזומן שלא מופקד" hidden>
+    <div class="po-bar"><button class="nav-text" id="cashClose">סגירה</button><h2>מזומן שלא מופקד</h2><span class="po-spacer"></span></div>
+    <div class="po-body" id="cashBody"></div>
+  </section>
+  <section class="page-overlay" id="statsPage" aria-label="סטטיסטיקה" hidden>
+    <div class="po-bar"><button class="nav-text" id="statsClose">סגירה</button><h2>סטטיסטיקה</h2><span class="po-spacer"></span></div>
+    <div class="po-body" id="statsBody"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const VAT_RATE = 0.18;
+const ICON = {
+  lock:  '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="2.4" fill="currentColor"/><path d="M6.6 9V6.6a3.4 3.4 0 016.8 0V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  trash: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4.5A1.5 1.5 0 019.5 3h1A1.5 1.5 0 0112 4.5V6M5.5 6l.7 9.2A1.8 1.8 0 008 17h4a1.8 1.8 0 001.8-1.8L14.5 6M8.5 9v5M11.5 9v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn:  '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.2L18 16.5H2L10 3.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8.2v4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14.4" r=".9" fill="#fff"/></svg>'
+};
+
+const money = n => new Intl.NumberFormat('he-IL', {style:'currency', currency:'ILS', minimumFractionDigits:2, maximumFractionDigits:2}).format(n||0);
+const numShort = n => new Intl.NumberFormat('he-IL', {minimumFractionDigits:0, maximumFractionDigits:2}).format(n||0);
+const moneyShort = n => new Intl.NumberFormat('he-IL', {style:'currency', currency:'ILS', minimumFractionDigits:0, maximumFractionDigits:2}).format(n||0);
+const monthNames = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+let currentDate = new Date();
+let currentKey = ym(currentDate);
+let incomeEntries = [];
+let expenseEntries = [];
+let monthLocked = false;
+let monthOpening = {bank:0, cash:0, vat:0, total:0, has:false};
+let sheetKind = 'income'; // 'income' | 'expense'
+let selectedMethod = 'bank'; // 'bank' | 'cash'
+
+function ym(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function nextYm(key){
+  const [y,m] = key.split('-').map(Number);
+  return ym(new Date(y, m, 1));
+}
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtDate(isoDate){
+  const [y,m,d] = isoDate.split('-');
+  return `${d}/${m}/${y.slice(2)}`;
+}
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s || '';
+  return div.innerHTML;
+}
+
+function customConfirm(message, okLabel, destructive){
+  return new Promise((resolve)=>{
+    // first sentence becomes the alert title, the rest the message (like UIAlertController)
+    const m = String(message);
+    const cut = m.search(/[?.]\s/);
+    const title = cut > 0 ? m.slice(0, cut + 1) : m;
+    const body  = cut > 0 ? m.slice(cut + 2) : '';
+    const backdrop = document.createElement('div');
+    backdrop.className = 'confirm-backdrop';
+    backdrop.innerHTML = `
+      <div class="alert-box" role="alertdialog" aria-modal="true">
+        <div class="alert-text">
+          <div class="alert-title">${escapeHtml(title)}</div>
+          ${body ? `<div class="alert-msg">${escapeHtml(body)}</div>` : ''}
+        </div>
+        <div class="alert-actions">
+          <button class="alert-btn" id="cfNo">ביטול</button>
+          <button class="alert-btn strong${destructive ? ' destructive' : ''}" id="cfYes">${escapeHtml(okLabel || 'אישור')}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(backdrop);
+    const cleanup = (val)=>{ document.body.removeChild(backdrop); resolve(val); };
+    backdrop.querySelector('#cfYes').addEventListener('click', ()=> cleanup(true));
+    backdrop.querySelector('#cfNo').addEventListener('click', ()=> cleanup(false));
+    backdrop.addEventListener('click', (ev)=>{ if(ev.target === backdrop) cleanup(false); });
+  });
+}
+
+function updateMonthLabel(){
+  const [y,m] = currentKey.split('-').map(Number);
+  document.querySelector('#monthLabel .main').textContent = monthNames[m-1] + ' ' + y;
+  document.getElementById('monthInput').value = currentKey;
+}
+
+function normalizeEntries(list){
+  const out = [];
+  (list || []).forEach(e=>{
+    if(e && e.method && e.amount !== undefined && e.amount !== null){
+      out.push(e);
+      return;
+    }
+    // legacy schema from an earlier version: {bank, cash, notes}
+    const bank = Number(e && e.bank) || 0;
+    const cash = Number(e && e.cash) || 0;
+    if(bank > 0){
+      out.push({id:(e.id||newId())+'-b', date:e.date, method:'bank', amount:bank, notes: e.notes || ''});
+    }
+    if(cash > 0){
+      out.push({id: bank>0 ? (e.id||newId())+'-c' : (e.id||newId()), date:e.date, method:'cash', amount:cash, notes: bank>0 ? '' : (e.notes || '')});
+    }
+  });
+  return out;
+}
+
+// ---- Resilient storage layer ----
+// Tries the persistent storage API; if unavailable or failing, falls back to
+// in-memory so the app still works for the session, and tells the user.
+const memStore = {};
+let storageMode = 'unknown'; // 'persistent' | 'memory'
+
+// Storage tiers, in order of preference:
+//   1. window.storage  - only exists inside the Claude chat preview
+//   2. localStorage    - the real on-device store when installed as a PWA
+//   3. memory          - last resort (private mode / quota); user is warned
+const LS_PREFIX = 'it:';
+function lsAvailable(){
+  try{
+    const k = '__it_probe__';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    return true;
+  }catch(e){ return false; }
+}
+const HAS_LS = lsAvailable();
+
+async function dbGet(key){
+  if(typeof window.storage !== 'undefined' && window.storage){
+    if(storageMode !== 'memory'){
+      try{
+        const res = await window.storage.get(key, false);
+        if(res && typeof res.value === 'string') return res.value;
+      }catch(e){ /* a throw usually just means "key not found" */ }
+    }
+    return (key in memStore) ? memStore[key] : null;
+  }
+  if(HAS_LS){
+    try{
+      const v = window.localStorage.getItem(LS_PREFIX + key);
+      if(v !== null) return v;
+    }catch(e){}
+  }
+  return (key in memStore) ? memStore[key] : null;
+}
+
+async function dbSet(key, value){
+  memStore[key] = value; // always keep a session copy
+  // any change to real data triggers an automatic cloud backup
+  if(/^(entries|expenses|locked|cashbox):/.test(key) && typeof scheduleCloudBackup === 'function'){
+    scheduleCloudBackup();
+  }
+
+  if(typeof window.storage !== 'undefined' && window.storage){
+    try{
+      await window.storage.set(key, value, false);
+      try{
+        const back = await window.storage.get(key, false);
+        if(back && back.value === value){ setStorageMode('persistent'); return true; }
+      }catch(e){}
+    }catch(e){}
+    setStorageMode('memory');
+    return false;
+  }
+
+  if(HAS_LS){
+    try{
+      window.localStorage.setItem(LS_PREFIX + key, value);
+      // verify the write really landed
+      if(window.localStorage.getItem(LS_PREFIX + key) === value){
+        setStorageMode('persistent');
+        return true;
+      }
+    }catch(e){ /* quota exceeded or storage blocked */ }
+  }
+  setStorageMode('memory');
+  return false;
+}
+
+function setStorageMode(mode){
+  if(storageMode === mode) return;
+  storageMode = mode;
+  renderStorageBanner();
+}
+
+function renderStorageBanner(){
+  const el = document.getElementById('storageBanner');
+  if(!el) return;
+  if(storageMode === 'memory'){
+    el.innerHTML = `<div class="warn-banner" role="alert">${ICON.warn}<span>השמירה הקבועה אינה זמינה כאן. הנתונים נשמרים לפעילות הנוכחית בלבד — הורידו גיבוי לפני סגירת העמוד.</span></div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+// ---- Loading all months (for carry-over, cash ledger, statistics) ----
+async function loadAllMonths(){
+  const data = await collectAllData();
+  const months = {};
+  const slot = k => months[k] || (months[k] = {inc:[], exp:[], locked:null});
+  Object.keys(data).forEach(k=>{
+    const m = /^(entries|expenses):(\d{4}-\d{2})$/.exec(k);
+    if(!m) return;
+    try{
+      const list = normalizeEntries(JSON.parse(data[k])).filter(e=> !e.carriedFrom);
+      slot(m[2])[m[1] === 'entries' ? 'inc' : 'exp'] = list;
+    }catch(e){}
+  });
+  Object.keys(data).forEach(k=>{
+    const m = /^locked:(\d{4}-\d{2})$/.exec(k);
+    if(m) slot(m[1]).locked = data[k];
+  });
+  return months;
+}
+
+// Opening balance of a month = everything that came before it (derived, never stored,
+// so it can never go stale or be duplicated when a past month is unlocked and edited).
+function computeOpening(months, key){
+  const o = {bank:0, cash:0, vat:0, total:0, has:false};
+  Object.keys(months).sort().forEach(k=>{
+    if(k >= key) return;
+    const m = months[k];
+    if(!m.inc.length && !m.exp.length) return;
+    const i = totals(m.inc), x = totals(m.exp);
+    o.bank += i.bank - x.bank;
+    o.cash += i.cash - x.cash;
+    o.vat  += i.vat;
+    o.has = true;
+  });
+  o.total = o.bank + o.cash;
+  return o;
+}
+
+// A month that has ended closes by itself (unless the user already unlocked it on purpose).
+async function autoCloseMonths(){
+  const months = await loadAllMonths();
+  const nowKey = ym(new Date());
+  const closed = [];
+  for(const k of Object.keys(months).sort()){
+    if(k >= nowKey) continue;
+    const m = months[k];
+    if(m.locked !== null && m.locked !== undefined) continue;
+    if(!m.inc.length && !m.exp.length) continue;
+    await dbSet('locked:' + k, 'true');
+    closed.push(k);
+  }
+  return closed;
+}
+function monthTitle(key){
+  const [y,m] = key.split('-').map(Number);
+  return monthNames[m-1] + ' ' + y;
+}
+
+async function loadMonth(){
+  document.getElementById('incomeTableArea').innerHTML = '<div class="table-wrap"><div class="empty-note">טוען…</div></div>';
+  document.getElementById('expenseTableArea').innerHTML = '';
+  let incomeNeedsMigration = false, expenseNeedsMigration = false;
+
+  const rawInc = await dbGet('entries:' + currentKey);
+  try{
+    const parsed = rawInc ? JSON.parse(rawInc) : [];
+    const norm = normalizeEntries(parsed);
+    incomeEntries = norm.filter(e=> !e.carriedFrom);   // old carried-over entries are replaced by the derived opening row
+    incomeNeedsMigration = JSON.stringify(parsed) !== JSON.stringify(incomeEntries);
+  }catch(e){ incomeEntries = []; }
+
+  const rawExp = await dbGet('expenses:' + currentKey);
+  try{
+    const parsed2 = rawExp ? JSON.parse(rawExp) : [];
+    expenseEntries = normalizeEntries(parsed2);
+    expenseNeedsMigration = JSON.stringify(parsed2) !== JSON.stringify(expenseEntries);
+  }catch(e){ expenseEntries = []; }
+
+  const rawLock = await dbGet('locked:' + currentKey);
+  monthLocked = rawLock === 'true';
+
+  monthOpening = computeOpening(await loadAllMonths(), currentKey);
+
+  renderAll();
+  renderStorageBanner();
+  if(incomeNeedsMigration) await saveIncome();
+  if(expenseNeedsMigration) await saveExpenses();
+}
+
+async function saveIncome(){
+  const ok = await dbSet('entries:' + currentKey, JSON.stringify(incomeEntries));
+  if(!ok && storageMode === 'memory') renderStorageBanner();
+  return ok;
+}
+async function saveExpenses(){
+  const ok = await dbSet('expenses:' + currentKey, JSON.stringify(expenseEntries));
+  if(!ok && storageMode === 'memory') renderStorageBanner();
+  return ok;
+}
+
+// bank  = money that is in the bank (transfers + cash already deposited)
+// cash  = cash still in hand (not deposited)
+// vat   = 18% of transfers only
+function totals(list){
+  let bank=0, cash=0, vat=0, transfer=0, cashAll=0;
+  list.forEach(e=>{
+    const amt = Number(e.amount)||0;
+    if(e.method === 'bank'){ bank += amt; transfer += amt; vat += amt * VAT_RATE; }
+    else {
+      cashAll += amt;
+      if(e.deposited) bank += amt; else cash += amt;
+    }
+  });
+  return {bank, cash, vat, transfer, cashAll, total: transfer + cashAll};
+}
+
+function renderAll(){
+  updateMonthLabel();
+  const inc = totals(incomeEntries);
+  const exp = totals(expenseEntries);
+  const balBank = monthOpening.bank + inc.bank - exp.bank;
+  const balCash = monthOpening.cash + inc.cash - exp.cash;
+
+  document.getElementById('incomeSummary').innerHTML = `
+    <div class="stat vat"><div class="lbl">מע״מ מצטבר</div><div class="val">${money(monthOpening.vat + inc.vat)}</div></div>
+    <div class="stat cash"><div class="lbl">מזומן שלא הופקד</div><div class="val">${money(monthOpening.cash + inc.cash)}</div></div>
+    <div class="stat bank"><div class="lbl">בנק מצטבר</div><div class="val">${money(monthOpening.bank + inc.bank)}</div></div>
+  `;
+  document.getElementById('expenseSummary').innerHTML = `
+    <div class="stat exp"><div class="lbl">הוצאות בנק</div><div class="val">${money(exp.bank)}</div></div>
+    <div class="stat exp"><div class="lbl">הוצאות מזומן</div><div class="val">${money(exp.cash)}</div></div>
+  `;
+
+  renderIncomeTable(inc, balBank, balCash);
+  renderExpenseTable(balBank, balCash, exp);
+  renderLockUI();
+  renderMonthSummary(inc, exp, balBank, balCash);
+}
+
+function renderLockUI(){
+  const lockBar = document.getElementById('lockBar');
+  const closeArea = document.getElementById('closeMonthArea');
+  const addIncomeBtn = document.getElementById('addIncomeBtnMain');
+  const addExpenseBtn = document.getElementById('addExpenseBtnMain');
+
+  if(monthLocked){
+    lockBar.innerHTML = `
+      <div class="lock-banner">
+        <span class="lb-text">${ICON.lock}החודש סגור — לא ניתן לערוך</span>
+        <button class="unlock-link" id="unlockBtn">פתיחת נעילה</button>
+      </div>`;
+    closeArea.innerHTML = '';
+    addIncomeBtn.style.display = 'none';
+    addExpenseBtn.style.display = 'none';
+    document.getElementById('unlockBtn').addEventListener('click', unlockMonth);
+  } else {
+    lockBar.innerHTML = '';
+    closeArea.innerHTML = `<button class="close-month-btn" id="closeMonthBtn"><span class="row-icon ic-indigo">${ICON.lock}</span><span class="row-title">סגירת החודש ונעילה</span></button>`;
+    addIncomeBtn.style.display = '';
+    addExpenseBtn.style.display = '';
+    document.getElementById('closeMonthBtn').addEventListener('click', closeMonth);
+  }
+}
+
+function renderMonthSummary(inc, exp, balBank, balCash){
+  const host = document.getElementById('monthSummary');
+  if(!monthLocked){ host.innerHTML = ''; return; }
+  const kv = (label, val, cls) => `<div class="row-kv${cls ? ' ' + cls : ''}"><span>${label}</span><b class="${val < 0 ? 'neg' : ''}">${moneyShort(val)}</b></div>`;
+  host.innerHTML = `
+    <div class="group-title">סיכום ${escapeHtml(monthTitle(currentKey))}</div>
+    <div class="list-group sum-list">
+      ${kv('סה״כ הכנסות החודש', inc.total)}
+      ${kv('מזה העברות', inc.transfer)}
+      ${kv('מזה מזומן', inc.cashAll)}
+      ${kv('מע״מ החודש', inc.vat)}
+      ${kv('הוצאות', exp.total)}
+      ${kv('יתרת בנק', balBank)}
+      ${kv('יתרת מזומן שלא הופקד', balCash)}
+      ${kv('יתרה שעוברת לחודש הבא', balBank + balCash, 'total')}
+    </div>`;
+}
+
+async function closeMonth(){
+  const ok = await customConfirm(`לסגור ולנעול את החודש ${monthTitle(currentKey)}? היתרה תעבור אוטומטית לחודש הבא. ניתן לפתוח נעילה בכל שלב.`, 'סגירה ונעילה');
+  if(!ok) return;
+  await dbSet('locked:' + currentKey, 'true');
+  monthLocked = true;
+  renderAll();
+  showToast('החודש נסגר');
+}
+
+async function unlockMonth(){
+  if(!(await customConfirm('לפתוח את הנעילה ולאפשר עריכה מחדש של החודש?', 'פתיחת נעילה'))) return;
+  await dbSet('locked:' + currentKey, 'false');
+  monthLocked = false;
+  renderAll();
+  showToast('החודש נפתח לעריכה');
+}
+
+function buildExpenseRows(list, colspan){
+  if(list.length === 0){
+    return `<tr class="empty-row"><td colspan="${colspan}">אין עדיין הוצאות החודש — לחצו על "הוספת הוצאה"</td></tr>`;
+  }
+  let alt = false;
+  return list.map(e=>{
+    const amt = Number(e.amount)||0;
+    const isBank = e.method === 'bank';
+    alt = !alt;
+    let html = `<tr class="data-row${alt ? ' alt' : ''}">
+        <td class="date-cell">${fmtDate(e.date)}</td>
+        <td class="bank-cell">${isBank ? moneyShort(amt) : '—'}</td>
+        <td class="cash-cell">${!isBank ? moneyShort(amt) : '—'}</td>
+        <td class="del-cell">${monthLocked ? ICON.lock : `<button class="del-btn" data-id="${e.id}" data-kind="expense" aria-label="מחיקה">${ICON.trash}</button>`}</td></tr>`;
+    if(e.notes && e.notes.trim()){
+      html += `<tr class="note-row ${isBank ? 'bank' : 'cash'}"><td colspan="${colspan}">${escapeHtml(e.notes)}</td></tr>`;
+    }
+    return html;
+  }).join('');
+}
+
+function buildIncomeRows(){
+  const COLS = 6;
+  let cumInc = monthOpening.total, cumVat = monthOpening.vat;
+  let html = '';
+  if(monthOpening.has){
+    html += `<tr class="data-row opening-row">
+      <td class="date-cell">יתרה</td>
+      <td>${numShort(monthOpening.total)}<span class="cell-sub">מהחודש הקודם</span></td>
+      <td>—</td><td>${numShort(cumVat)}</td><td>${numShort(cumInc)}</td><td class="del-cell">${ICON.lock}</td></tr>`;
+  }
+  if(incomeEntries.length === 0){
+    return html + `<tr class="empty-row"><td colspan="${COLS}">אין עדיין הכנסות החודש — לחצו על "הוספת הכנסה"</td></tr>`;
+  }
+  let alt = false;
+  incomeEntries.forEach(e=>{
+    const amt = Number(e.amount)||0;
+    const isBank = e.method === 'bank';
+    const dep = !isBank && !!e.deposited;
+    const vat = isBank ? amt * VAT_RATE : 0;
+    cumInc += amt; cumVat += vat;
+    alt = !alt;
+    const cls = isBank || dep ? 'bank-cell' : 'cash-cell';
+    const tag = isBank ? 'העברה' : (dep ? 'מזומן · בבנק' : 'מזומן');
+    html += `<tr class="data-row${alt ? ' alt' : ''}">
+      <td class="date-cell">${fmtDate(e.date)}</td>
+      <td class="${cls} num-sub">${numShort(amt)}<span class="cell-sub">${tag}</span></td>
+      <td class="vat-cell">${isBank ? numShort(vat) : '—'}</td>
+      <td class="cum-cell">${numShort(cumVat)}</td>
+      <td class="cum-cell">${numShort(cumInc)}</td>
+      <td class="del-cell">${monthLocked ? ICON.lock : `<button class="del-btn" data-id="${e.id}" data-kind="income" aria-label="מחיקה">${ICON.trash}</button>`}</td></tr>`;
+    const note = (e.notes && e.notes.trim()) ? escapeHtml(e.notes) : '';
+    if(!isBank){
+      html += `<tr class="sub-row ${dep ? 'dep' : 'cash'}"><td colspan="${COLS}"><div class="sub-line">
+        <span>${note || (dep ? 'הופקד לבנק' : 'מזומן שטרם הופקד')}</span>
+        <div class="mini-seg" role="group" aria-label="מיקום הכסף" data-id="${e.id}">
+          <button type="button" data-dep="0" class="${dep ? '' : 'on'}" aria-pressed="${!dep}">במזומן</button>
+          <button type="button" data-dep="1" class="${dep ? 'on' : ''}" aria-pressed="${dep}">בבנק</button>
+        </div></div></td></tr>`;
+    } else if(note){
+      html += `<tr class="note-row bank"><td colspan="${COLS}">${note}</td></tr>`;
+    }
+  });
+  return html;
+}
+
+function renderIncomeTable(inc, balBank, balCash){
+  const area = document.getElementById('incomeTableArea');
+  const endCumInc = monthOpening.total + inc.total;
+  const endCumVat = monthOpening.vat + inc.vat;
+
+  area.innerHTML = `
+    <div class="table-wrap">
+      <table class="tbl-income">
+        <thead>
+          <tr><th>תאריך</th><th>הכנסה</th><th>מע״מ</th><th>מע״מ מצטבר</th><th>הכנסה מצטברת</th><th></th></tr>
+        </thead>
+        <tbody>${buildIncomeRows()}</tbody>
+        <tfoot>
+          <tr>
+            <td>החודש</td>
+            <td>${numShort(inc.total)}</td>
+            <td>${numShort(inc.vat)}</td>
+            <td>${numShort(endCumVat)}</td>
+            <td>${numShort(endCumInc)}</td>
+            <td></td>
+          </tr>
+          <tr class="balance-row">
+            <td>יתרה אחרי הוצאות</td>
+            <td colspan="4" class="bal-cell">בנק <span class="${balBank<0?'neg':''}">${numShort(balBank)}</span> &nbsp;·&nbsp; מזומן <span class="${balCash<0?'neg':''}">${numShort(balCash)}</span></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  area.querySelectorAll('.del-btn').forEach(btn=> btn.addEventListener('click', onDelete));
+  area.querySelectorAll('.mini-seg button').forEach(btn=> btn.addEventListener('click', onDepositToggle));
+}
+
+// Moving cash into the bank is allowed even in a closed month: it changes where the money is, not what was earned.
+async function onDepositToggle(ev){
+  const btn = ev.currentTarget;
+  const id = btn.parentElement.getAttribute('data-id');
+  const toBank = btn.getAttribute('data-dep') === '1';
+  const e = incomeEntries.find(x=> x.id === id);
+  if(!e || !!e.deposited === toBank) return;
+  e.deposited = toBank;
+  monthOpening = computeOpening(await loadAllMonths(), currentKey);
+  renderAll();
+  await saveIncome();
+  showToast(toBank ? 'הועבר לבנק' : 'הוחזר למזומן');
+}
+
+function renderExpenseTable(balBank, balCash, exp){
+  const area = document.getElementById('expenseTableArea');
+  const rows = buildExpenseRows(expenseEntries, 4);
+
+  area.innerHTML = `
+    <div class="table-wrap">
+      <table class="tbl-expense">
+        <thead>
+          <tr><th>תאריך</th><th>בנק</th><th>מזומן</th><th></th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot class="balance">
+          <tr>
+            <td>יתרה</td>
+            <td class="${balBank<0?'neg':''}">${moneyShort(balBank)}</td>
+            <td class="${balCash<0?'neg':''}">${moneyShort(balCash)}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  area.querySelectorAll('.del-btn').forEach(btn=> btn.addEventListener('click', onDelete));
+}
+
+async function onDelete(ev){
+  if(monthLocked){ showToast('החודש סגור לעריכה'); return; }
+  const id = ev.currentTarget.getAttribute('data-id');
+  const kind = ev.currentTarget.getAttribute('data-kind');
+  if(!(await customConfirm('למחוק רשומה זו?', 'מחיקה', true))) return;
+  if(kind === 'income'){
+    incomeEntries = incomeEntries.filter(e=> e.id !== id);
+    await saveIncome();
+  } else {
+    expenseEntries = expenseEntries.filter(e=> e.id !== id);
+    await saveExpenses();
+  }
+  monthOpening = computeOpening(await loadAllMonths(), currentKey);
+  renderAll();
+  showToast('הרשומה נמחקה');
+}
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  currentDate.setMonth(currentDate.getMonth()-1);
+  currentKey = ym(currentDate);
+  loadMonth();
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  currentDate.setMonth(currentDate.getMonth()+1);
+  currentKey = ym(currentDate);
+  loadMonth();
+});
+document.getElementById('monthInput').addEventListener('change', (ev)=>{
+  const [y,m] = ev.target.value.split('-').map(Number);
+  currentDate = new Date(y, m-1, 1);
+  currentKey = ym(currentDate);
+  loadMonth();
+});
+
+// ---- Sheet (modal) ----
+const sheet = document.getElementById('sheet');
+const backdrop = document.getElementById('backdrop');
+const btnBank = document.getElementById('btnBank');
+const btnCash = document.getElementById('btnCash');
+const vatWrap = document.getElementById('vatPreviewWrap');
+const saveBtn = document.getElementById('saveBtn');
+const segWrap = document.getElementById('segWrap');
+const isCashKind = k => k === 'cashin' || k === 'cashout';
+
+function setMethod(method){
+  selectedMethod = method;
+  btnBank.classList.toggle('selected', method === 'bank');
+  btnCash.classList.toggle('selected', method === 'cash');
+  btnBank.setAttribute('aria-pressed', method === 'bank');
+  btnCash.setAttribute('aria-pressed', method === 'cash');
+  updateVatPreview();
+}
+function updateVatPreview(){
+  saveBtn.classList.toggle('dim', !(parseFloat(document.getElementById('fAmount').value) > 0));
+  const show = sheetKind === 'income' && selectedMethod === 'bank';
+  vatWrap.style.display = show ? 'flex' : 'none';
+  if(show){
+    const amt = parseFloat(document.getElementById('fAmount').value) || 0;
+    document.getElementById('vatPreview').textContent = money(amt * VAT_RATE);
+  }
+}
+btnBank.addEventListener('click', ()=> setMethod('bank'));
+btnCash.addEventListener('click', ()=> setMethod('cash'));
+document.getElementById('fAmount').addEventListener('input', updateVatPreview);
+
+function localISO(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function defaultDateFor(kind){
+  const today = new Date();
+  if(isCashKind(kind) || ym(today) === currentKey) return localISO(today);
+  return currentKey + '-01';   // adding to another month: start from that month
+}
+
+const SHEET_TITLES = {income:'הכנסה חדשה', expense:'הוצאה חדשה', cashin:'הכנסת מזומן', cashout:'הוצאת מזומן'};
+function openSheet(kind){
+  sheetKind = kind;
+  document.getElementById('sheetTitle').textContent = SHEET_TITLES[kind];
+  document.getElementById('fDate').value = defaultDateFor(kind);
+  document.getElementById('fAmount').value = '';
+  const notes = document.getElementById('fNotes');
+  notes.value = '';
+  notes.placeholder = isCashKind(kind) ? 'תיאור' : 'הערות';
+  notes.setAttribute('aria-label', notes.placeholder);
+  saveBtn.classList.toggle('exp-mode', kind === 'expense' || kind === 'cashout');
+  segWrap.style.display = isCashKind(kind) ? 'none' : '';
+  btnBank.textContent = kind === 'income' ? 'העברה' : 'בנק';
+  setMethod(isCashKind(kind) ? 'cash' : 'bank');
+  sheet.classList.add('open');
+  backdrop.classList.add('open');
+  setTimeout(()=> document.getElementById('fAmount').focus(), 200);
+}
+function closeSheet(){
+  sheet.classList.remove('open');
+  backdrop.classList.remove('open');
+}
+document.getElementById('addIncomeBtnMain').addEventListener('click', ()=> openSheet('income'));
+document.getElementById('addExpenseBtnMain').addEventListener('click', ()=> openSheet('expense'));
+document.getElementById('cancelBtn').addEventListener('click', closeSheet);
+backdrop.addEventListener('click', closeSheet);
+
+const byDate = (a,b)=> a.date === b.date ? a.id.localeCompare(b.id) : a.date.localeCompare(b.date);
+
+saveBtn.addEventListener('click', async ()=>{
+  const date = document.getElementById('fDate').value;
+  const amount = parseFloat(document.getElementById('fAmount').value) || 0;
+  const notes = document.getElementById('fNotes').value.trim();
+
+  if(!date){ showToast('נא לבחור תאריך'); return; }
+  if(amount<=0){ showToast('נא להזין סכום'); return; }
+
+  if(isCashKind(sheetKind)){
+    if(sheetKind === 'cashout' && !notes){ showToast('נא להזין תיאור להוצאה'); return; }
+    await loadCashBox();
+    cashManual.push({id:newId(), date, kind: sheetKind === 'cashin' ? 'in' : 'out', amount, desc: notes});
+    closeSheet();
+    await saveCashBox();
+    await renderCashPage();
+    showToast(sheetKind === 'cashin' ? 'ההכנסה נוספה' : 'ההוצאה נוספה');
+    return;
+  }
+
+  const entry = {id:newId(), date, method:selectedMethod, amount, notes};
+  if(sheetKind === 'income' && selectedMethod === 'cash') entry.deposited = false;
+
+  if(sheetKind === 'income'){
+    incomeEntries.push(entry);
+    incomeEntries.sort(byDate);
+    closeSheet();
+    renderAll();
+    await saveIncome();
+    showToast('ההכנסה נשמרה');
+  } else {
+    expenseEntries.push(entry);
+    expenseEntries.sort(byDate);
+    closeSheet();
+    renderAll();
+    await saveExpenses();
+    showToast('ההוצאה נשמרה');
+  }
+});
+
+// ================= UNDEPOSITED CASH (gear icon) =================
+// One running ledger across all months: every cash income that has not been moved to the bank,
+// every cash expense, plus lines typed in here directly.
+let cashManual = [];
+async function loadCashBox(){
+  try{ const raw = await dbGet('cashbox:all'); cashManual = raw ? (JSON.parse(raw) || []) : []; }
+  catch(e){ cashManual = []; }
+}
+async function saveCashBox(){ await dbSet('cashbox:all', JSON.stringify(cashManual)); }
+
+function buildCashLines(months){
+  const lines = [];
+  Object.keys(months).forEach(k=>{
+    months[k].inc.forEach(e=>{
+      if(e.method === 'cash' && !e.deposited)
+        lines.push({id:'a-'+e.id, date:e.date, desc:e.notes || 'הכנסת מזומן', kind:'in', amount:Number(e.amount)||0, auto:true});
+    });
+    months[k].exp.forEach(e=>{
+      if(e.method === 'cash')
+        lines.push({id:'a-'+e.id, date:e.date, desc:e.notes || 'הוצאת מזומן', kind:'out', amount:Number(e.amount)||0, auto:true});
+    });
+  });
+  cashManual.forEach(m=> lines.push({id:m.id, date:m.date, desc:m.desc || '', kind:m.kind, amount:Number(m.amount)||0, auto:false}));
+  lines.sort(byDate);
+  return lines;
+}
+
+async function renderCashPage(){
+  const body = document.getElementById('cashBody');
+  await loadCashBox();
+  const lines = buildCashLines(await loadAllMonths());
+  let cumIn = 0, cumOut = 0;
+  const rows = lines.map(l=>{
+    if(l.kind === 'in') cumIn += l.amount; else cumOut += l.amount;
+    const left = cumIn - cumOut;
+    return `<tr class="data-row">
+      <td class="date-cell">${fmtDate(l.date)}</td>
+      <td class="desc-cell">${escapeHtml(l.desc)}${l.auto ? '<span class="tag-auto">מטבלת החודש</span>' : ''}</td>
+      <td class="in-cell">${l.kind === 'in' ? moneyShort(l.amount) : '—'}</td>
+      <td class="out-cell">${l.kind === 'out' ? moneyShort(l.amount) : '—'}</td>
+      <td class="cum-cell ${left < 0 ? 'neg' : ''}">${moneyShort(left)}</td>
+      <td class="del-cell">${l.auto ? '' : `<button class="del-btn" data-id="${l.id}" aria-label="מחיקה">${ICON.trash}</button>`}</td></tr>`;
+  }).join('');
+  const left = cumIn - cumOut;
+  body.innerHTML = `
+    <div class="summary" style="padding-top:12px;">
+      <div class="stat vat"><div class="lbl">נשאר</div><div class="val" style="${left<0?'color:var(--red-t)':''}">${money(left)}</div></div>
+      <div class="stat exp"><div class="lbl">הוצאות מצטבר</div><div class="val">${money(cumOut)}</div></div>
+      <div class="stat bank"><div class="lbl">הכנסות מצטבר</div><div class="val">${money(cumIn)}</div></div>
+    </div>
+    <div class="group-foot" style="margin-top:10px;">מזומן שהופקד לבנק יורד מהרשימה. את ההפקדה עושים בטבלת ההכנסות, בבורר שליד כל הכנסת מזומן.</div>
+    <div class="btn-row">
+      <button class="btn exp" id="cashOutBtn">הוספת הוצאה</button>
+      <button class="btn primary" id="cashInBtn">הוספת הכנסה</button>
+    </div>
+    <div style="margin:14px 16px 0;">
+      <div class="table-wrap" style="max-height:none;">
+        <table>
+          <thead><tr><th>תאריך</th><th>תיאור</th><th>הכנסה</th><th>הוצאה</th><th>נשאר</th><th></th></tr></thead>
+          <tbody>${rows || '<tr class="empty-row"><td colspan="6">אין עדיין מזומן שלא הופקד</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+  body.querySelector('#cashInBtn').addEventListener('click', ()=> openSheet('cashin'));
+  body.querySelector('#cashOutBtn').addEventListener('click', ()=> openSheet('cashout'));
+  body.querySelectorAll('.del-btn').forEach(b=> b.addEventListener('click', async ()=>{
+    if(!(await customConfirm('למחוק שורה זו?', 'מחיקה', true))) return;
+    cashManual = cashManual.filter(x=> x.id !== b.getAttribute('data-id'));
+    await saveCashBox();
+    await renderCashPage();
+  }));
+}
+
+const cashPage = document.getElementById('cashPage');
+const statsPage = document.getElementById('statsPage');
+function showPage(el){ el.hidden = false; document.body.style.overflow = 'hidden'; el.scrollTop = 0; }
+function hidePage(el){ el.hidden = true; document.body.style.overflow = ''; }
+async function openCashPage(){ await renderCashPage(); showPage(cashPage); }
+document.getElementById('cashBoxBtn').addEventListener('click', openCashPage);
+document.getElementById('cashBoxRow').addEventListener('click', openCashPage);
+document.getElementById('cashClose').addEventListener('click', ()=>{ hidePage(cashPage); loadMonth(); });
+
+// ================= STATISTICS & QUARTERS =================
+let statsYear = new Date().getFullYear();
+const QUARTERS = ['ינואר–מרץ','אפריל–יוני','יולי–ספטמבר','אוקטובר–דצמבר'];
+const pct = (n, d) => d > 0 ? Math.round(n / d * 100) : 0;
+
+async function renderStatsPage(){
+  const body = document.getElementById('statsBody');
+  const months = await loadAllMonths();
+  const rows = [];
+  for(let m = 1; m <= 12; m++){
+    const key = statsYear + '-' + String(m).padStart(2,'0');
+    const o = months[key] || {inc:[], exp:[], locked:null};
+    const i = totals(o.inc), x = totals(o.exp);
+    rows.push({key, m, has: o.inc.length + o.exp.length > 0, income:i.total, transfer:i.transfer, cash:i.cashAll, vat:i.vat, exp:x.total, locked:o.locked === 'true'});
+  }
+  const sum = (list, f) => list.reduce((a,r)=> a + r[f], 0);
+  const yIncome = sum(rows,'income'), yVat = sum(rows,'vat'), yExp = sum(rows,'exp');
+  const yTransfer = sum(rows,'transfer'), yCash = sum(rows,'cash');
+  const active = rows.filter(r=> r.has && r.income > 0);
+  const best = active.slice().sort((a,b)=> b.income - a.income)[0];
+  const maxM = Math.max(1, ...rows.map(r=> r.income));
+
+  const quarters = [0,1,2,3].map(q=>{
+    const r = rows.slice(q*3, q*3+3);
+    return {income:sum(r,'income'), vat:sum(r,'vat'), exp:sum(r,'exp')};
+  });
+
+  const hasAny = rows.some(r=> r.has);
+  body.innerHTML = `
+    <div class="year-nav">
+      <button class="nav-btn" id="yPrev" aria-label="שנה קודמת"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <b>${statsYear}</b>
+      <button class="nav-btn" id="yNext" aria-label="שנה הבאה"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="summary" style="padding-top:8px;">
+      <div class="stat bank"><div class="lbl">הכנסות</div><div class="val">${moneyShort(yIncome)}</div></div>
+      <div class="stat vat"><div class="lbl">מע״מ</div><div class="val">${moneyShort(yVat)}</div></div>
+      <div class="stat exp"><div class="lbl">הוצאות</div><div class="val">${moneyShort(yExp)}</div></div>
+    </div>
+    <div class="summary two" style="padding-top:10px;">
+      <div class="stat"><div class="lbl">נטו (הכנסות פחות הוצאות)</div><div class="val ${yIncome - yExp < 0 ? '' : ''}" style="${yIncome - yExp < 0 ? 'color:var(--red-t)' : ''}">${moneyShort(yIncome - yExp)}</div></div>
+      <div class="stat"><div class="lbl">ממוצע לחודש פעיל</div><div class="val">${moneyShort(active.length ? yIncome / active.length : 0)}</div></div>
+    </div>
+    ${hasAny ? '' : '<div class="empty-note">אין עדיין נתונים בשנה הזו</div>'}
+
+    <div class="section-title" style="margin-top:22px;">חלוקה רבעונית</div>
+    <div class="q-grid">
+      ${quarters.map((q,i)=>`
+        <div class="q-card">
+          <div class="q-name">רבעון ${i+1} · ${QUARTERS[i]}</div>
+          <div class="q-val">${moneyShort(q.income)}</div>
+          <div class="q-track" aria-hidden="true"><i style="width:${pct(q.income, yIncome)}%"></i></div>
+          <div class="q-meta">${pct(q.income, yIncome)}% מהשנה<br>מע״מ ${moneyShort(q.vat)}<br>הוצאות ${moneyShort(q.exp)}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="section-title" style="margin-top:22px;">הכנסות לפי חודש</div>
+    <div class="bars-wrap">
+      <div class="bars" role="img" aria-label="הכנסות לפי חודש ב-${statsYear}">
+        ${rows.map(r=>`<div class="bar${r.income ? '' : ' zero'}" title="${monthNames[r.m-1]}: ${moneyShort(r.income)}"><i style="height:${Math.max(2, Math.round(r.income / maxM * 100))}%"></i><span>${r.m}</span></div>`).join('')}
+      </div>
+      <div class="bars-cap">${best ? `החודש החזק: ${monthNames[best.m-1]} · ${moneyShort(best.income)}` : 'אין עדיין הכנסות'}</div>
+    </div>
+
+    <div class="section-title" style="margin-top:22px;">העברה מול מזומן</div>
+    <div class="summary two" style="padding-top:0;">
+      <div class="stat bank"><div class="lbl">העברות · ${pct(yTransfer, yIncome)}%</div><div class="val">${moneyShort(yTransfer)}</div></div>
+      <div class="stat cash"><div class="lbl">מזומן · ${pct(yCash, yIncome)}%</div><div class="val">${moneyShort(yCash)}</div></div>
+    </div>
+
+    <div class="section-title" style="margin-top:22px;">סיכומי חודשים</div>
+    <div class="list-group">
+      ${rows.filter(r=> r.has).map(r=>`
+        <button class="month-row" data-key="${r.key}">
+          <span class="mr-name">${monthNames[r.m-1]}<small>${r.locked ? 'סגור' : 'פתוח'} · מע״מ ${moneyShort(r.vat)} · הוצאות ${moneyShort(r.exp)}</small></span>
+          <span class="mr-val">${moneyShort(r.income)}</span>
+          <svg class="row-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`).join('') || '<div class="empty-note">אין חודשים להצגה</div>'}
+    </div>`;
+  body.querySelector('#yPrev').addEventListener('click', ()=>{ statsYear--; renderStatsPage(); });
+  body.querySelector('#yNext').addEventListener('click', ()=>{ statsYear++; renderStatsPage(); });
+  body.querySelectorAll('.month-row').forEach(b=> b.addEventListener('click', ()=>{
+    const [y,m] = b.getAttribute('data-key').split('-').map(Number);
+    currentDate = new Date(y, m-1, 1);
+    currentKey = ym(currentDate);
+    hidePage(statsPage);
+    loadMonth();
+  }));
+}
+async function openStatsPage(){ await renderStatsPage(); showPage(statsPage); }
+document.getElementById('statsBtn').addEventListener('click', openStatsPage);
+document.getElementById('statsClose').addEventListener('click', ()=> hidePage(statsPage));
+
+// ================= END-TO-END ENCRYPTION =================
+// Data is encrypted in the browser before it ever reaches the server.
+// The server stores ciphertext only and cannot read your financial data.
+//
+// Cipher:  AES-GCM 256-bit
+// Key:     PBKDF2-SHA256, 310,000 iterations, 16-byte random salt
+// IV:      12 random bytes, fresh for every single backup
+const CRYPTO_CFG = { iterations: 310000, saltBytes: 16, ivBytes: 12 };
+
+function b64encode(buf){
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for(let i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64decode(str){
+  const bin = atob(str);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function randomBytes(n){
+  const a = new Uint8Array(n);
+  window.crypto.getRandomValues(a);
+  return a;
+}
+
+async function deriveKey(passphrase, salt){
+  const enc = new TextEncoder();
+  const baseKey = await window.crypto.subtle.importKey(
+    'raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']
+  );
+  return window.crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations: CRYPTO_CFG.iterations, hash:'SHA-256' },
+    baseKey,
+    { name:'AES-GCM', length:256 },
+    false,
+    ['encrypt','decrypt']
+  );
+}
+
+// Returns an envelope safe to hand to the server.
+async function encryptPayload(passphrase, obj){
+  const salt = randomBytes(CRYPTO_CFG.saltBytes);
+  const iv   = randomBytes(CRYPTO_CFG.ivBytes);
+  const key  = await deriveKey(passphrase, salt);
+  const enc  = new TextEncoder();
+  const cipher = await window.crypto.subtle.encrypt(
+    { name:'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))
+  );
+  return {
+    v: 1,
+    alg: 'AES-GCM',
+    kdf: 'PBKDF2-SHA256',
+    iter: CRYPTO_CFG.iterations,
+    salt: b64encode(salt),
+    iv: b64encode(iv),
+    ct: b64encode(cipher)
+  };
+}
+
+async function decryptPayload(passphrase, env){
+  if(!env || env.v !== 1 || !env.ct) throw new Error('BAD_ENVELOPE');
+  const salt = b64decode(env.salt);
+  const iv   = b64decode(env.iv);
+  const key  = await deriveKey(passphrase, salt);
+  // AES-GCM verifies integrity: a wrong passphrase or tampered data throws here
+  const plain = await window.crypto.subtle.decrypt(
+    { name:'AES-GCM', iv }, key, b64decode(env.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function isEncryptedEnvelope(d){
+  return !!(d && d.v === 1 && d.alg === 'AES-GCM' && d.ct && d.salt && d.iv);
+}
+
+// ================= CLOUD SYNC =================
+// Automatically backs up to the server after every change.
+const CLOUD = {
+  url: (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : '',
+  key: null,
+  pass: null,        // encryption passphrase, kept in memory + local storage only
+  status: 'off',
+  lastSync: null,
+  timer: null,
+  pending: false,
+};
+
+async function loadCloudConfig(){
+  const k = await dbGet('cloud:key');
+  const u = await dbGet('cloud:url');
+  const p = await dbGet('cloud:pass');
+  CLOUD.key = (k && k.length >= 16) ? k : null;
+  CLOUD.pass = p || null;
+  if(u) CLOUD.url = u;
+}
+
+async function saveCloudConfig(){
+  if(CLOUD.key) await dbSet('cloud:key', CLOUD.key);
+  if(CLOUD.url) await dbSet('cloud:url', CLOUD.url);
+  if(CLOUD.pass) await dbSet('cloud:pass', CLOUD.pass);
+}
+
+function genAccountKey(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  let out = '';
+  const arr = new Uint8Array(24);
+  (window.crypto || {}).getRandomValues
+    ? window.crypto.getRandomValues(arr)
+    : arr.forEach((_,i)=> arr[i] = Math.floor(Math.random()*256));
+  for(let i=0;i<24;i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+
+function setCloudStatus(s){
+  CLOUD.status = s;
+  renderCloudBar();
+}
+
+function renderCloudBar(){
+  const el = document.getElementById('cloudBar');
+  if(!el) return;
+  if(!CLOUD.key){
+    el.innerHTML = `<div class="cloud-bar off">
+      <span>גיבוי בענן כבוי</span>
+      <button id="cloudEnableLink">הפעלה</button>
+    </div>`;
+    const b = document.getElementById('cloudEnableLink');
+    if(b) b.addEventListener('click', openCloudSheet);
+    return;
+  }
+  const map = {
+    ok:      ['ok',      'מגובה בענן' + (CLOUD.lastSync ? ' · ' + CLOUD.lastSync : '')],
+    syncing: ['syncing', 'מגבה…'],
+    err:     ['err',     'הגיבוי נכשל — ננסה שוב'],
+    off:     ['off',     'ממתין…'],
+  };
+  const [cls, text] = map[CLOUD.status] || map.off;
+  el.innerHTML = `<div class="cloud-bar ${cls}">
+    <span>${text}</span>
+    <button id="cloudSettingsLink">הגדרות</button>
+  </div>`;
+  const b = document.getElementById('cloudSettingsLink');
+  if(b) b.addEventListener('click', openCloudSheet);
+}
+
+// Called after every data change. Debounced so rapid edits send one request.
+function scheduleCloudBackup(){
+  if(!CLOUD.key || !CLOUD.url) return;
+  CLOUD.pending = true;
+  clearTimeout(CLOUD.timer);
+  CLOUD.timer = setTimeout(runCloudBackup, 1500);
+}
+
+async function runCloudBackup(){
+  if(!CLOUD.key || !CLOUD.url) return;
+  setCloudStatus('syncing');
+  try{
+    const data = await collectAllData();
+    // never ship credentials to the server
+    delete data['cloud:key'];
+    delete data['cloud:url'];
+    delete data['cloud:pass'];
+
+    // encrypt locally — the server only ever receives ciphertext
+    const outgoing = CLOUD.pass ? await encryptPayload(CLOUD.pass, data) : data;
+
+    const res = await fetch(CLOUD.url.replace(/\/$/,'') + '/api/backup', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        accountKey: CLOUD.key,
+        device: navigator.userAgent.slice(0,60),
+        encrypted: !!CLOUD.pass,
+        data: outgoing
+      })
+    });
+    const out = await res.json();
+    if(res.ok && out.ok){
+      CLOUD.pending = false;
+      CLOUD.lastSync = new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+      setCloudStatus('ok');
+    } else {
+      setCloudStatus('err');
+    }
+  }catch(e){
+    setCloudStatus('err');
+  }
+}
+
+async function restoreFromCloud(versionId){
+  if(!CLOUD.key || !CLOUD.url) return false;
+  const base = CLOUD.url.replace(/\/$/,'');
+  const path = versionId
+    ? `/api/version?accountKey=${encodeURIComponent(CLOUD.key)}&versionId=${encodeURIComponent(versionId)}`
+    : `/api/backup?accountKey=${encodeURIComponent(CLOUD.key)}`;
+  try{
+    const res = await fetch(base + path);
+    const out = await res.json();
+    if(!res.ok || !out.ok || !out.data){ showToast('לא נמצא גיבוי בענן'); return false; }
+
+    let data = out.data;
+    if(isEncryptedEnvelope(data)){
+      if(!CLOUD.pass){ showToast('נדרשת סיסמת הצפנה לשחזור'); return false; }
+      try{
+        data = await decryptPayload(CLOUD.pass, data);
+      }catch(e){
+        showToast('סיסמת ההצפנה שגויה');
+        return false;
+      }
+    }
+
+    let count = 0;
+    for(const k of Object.keys(data)){
+      if(/^(entries|expenses|locked|cashbox):/.test(k)){ await dbSet(k, data[k]); count++; }
+    }
+    await loadMonth();
+    showToast(`שוחזרו ${count} רשומות מהענן`);
+    return true;
+  }catch(e){
+    showToast('שגיאה בשחזור מהענן');
+    return false;
+  }
+}
+
+// ---- cloud settings dialog ----
+function openCloudSheet(){
+  const wrap = document.createElement('div');
+  wrap.className = 'confirm-backdrop sheet-mode';
+  wrap.innerHTML = `
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="גיבוי בענן">
+      <h2 class="modal-title">גיבוי בענן</h2>
+      <div id="cloudBody"></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e=>{ if(e.target===wrap) document.body.removeChild(wrap); });
+  const close = ()=>{ if(wrap.parentNode) document.body.removeChild(wrap); };
+  const body = wrap.querySelector('#cloudBody');
+
+  function renderBody(){
+    if(!CLOUD.key){
+      body.innerHTML = `
+        <p class="hint-sm">הפעלת גיבוי אוטומטי תיצור <b>מפתח חשבון</b>. הנתונים מוצפנים במכשיר שלכם לפני השליחה — <b>לשרת אין גישה לתוכן</b>.</p>
+        <div class="field"><label>כתובת השרת</label>
+          <input type="text" id="cloudUrlInput" placeholder="https://..." value="${escapeHtml(CLOUD.url||'')}"></div>
+        <div class="field"><label>סיסמת הצפנה</label>
+          <input type="password" id="cloudPassInput" placeholder="לפחות 8 תווים"></div>
+        <div class="field"><label>אימות סיסמה</label>
+          <input type="password" id="cloudPass2Input" placeholder="שוב את אותה סיסמה"></div>
+        <p class="hint-sm warn-text">הסיסמה אינה נשמרת בשרת. אם תאבד — <b>לא ניתן לשחזר את הנתונים</b>.</p>
+        <div class="confirm-actions">
+          <button class="btn ghost" id="cloudClose">סגירה</button>
+          <button class="btn primary" id="cloudCreate">יצירת חשבון</button>
+        </div>
+        <p class="hint-sm" style="margin-top:14px;">כבר יש לכם חשבון ממכשיר אחר?</p>
+        <div class="field"><input type="text" id="cloudKeyInput" placeholder="מפתח חשבון קיים"></div>
+        <div class="field"><input type="password" id="cloudKeyPass" placeholder="סיסמת ההצפנה"></div>
+        <button class="btn ghost" id="cloudLink" style="width:100%;">חיבור ושחזור</button>`;
+      body.querySelector('#cloudClose').addEventListener('click', close);
+      body.querySelector('#cloudCreate').addEventListener('click', async ()=>{
+        const u = body.querySelector('#cloudUrlInput').value.trim();
+        const p = body.querySelector('#cloudPassInput').value;
+        const p2 = body.querySelector('#cloudPass2Input').value;
+        if(!u){ showToast('נא להזין כתובת שרת'); return; }
+        if(!(window.crypto && window.crypto.subtle)){ showToast('הצפנה דורשת חיבור מאובטח (HTTPS)'); return; }
+        if(p.length < 8){ showToast('הסיסמה חייבת להיות באורך 8 תווים לפחות'); return; }
+        if(p !== p2){ showToast('הסיסמאות אינן תואמות'); return; }
+        CLOUD.url = u; CLOUD.key = genAccountKey(); CLOUD.pass = p;
+        await saveCloudConfig();
+        await runCloudBackup();
+        renderCloudBar(); renderBody();
+      });
+      body.querySelector('#cloudLink').addEventListener('click', async ()=>{
+        const u = body.querySelector('#cloudUrlInput').value.trim();
+        const k = body.querySelector('#cloudKeyInput').value.trim();
+        const p = body.querySelector('#cloudKeyPass').value;
+        if(!u || !k){ showToast('נא למלא כתובת ומפתח'); return; }
+        CLOUD.url = u; CLOUD.key = k; CLOUD.pass = p || null;
+        const okRestore = await restoreFromCloud(null);
+        if(okRestore){
+          await saveCloudConfig();
+          renderCloudBar();
+          close();
+        } else {
+          CLOUD.key = null; CLOUD.pass = null;
+          renderCloudBar();
+        }
+      });
+    } else {
+      body.innerHTML = `
+        <p class="hint-sm">${CLOUD.pass ? 'הנתונים מוצפנים מקצה לקצה' : 'הגיבוי אינו מוצפן'} · שמרו את המפתח במקום בטוח:</p>
+        <div class="key-box">${escapeHtml(CLOUD.key)}</div>
+        <button class="btn ghost" id="copyKey" style="width:100%; margin-bottom:14px;">העתקת המפתח</button>
+        <div class="confirm-actions" style="margin-bottom:10px;">
+          <button class="btn ghost" id="cloudNow">גיבוי עכשיו</button>
+          <button class="btn primary" id="cloudRestore">שחזור אחרון</button>
+        </div>
+        <button class="btn ghost" id="cloudHistory" style="width:100%; margin-bottom:10px;">היסטוריית גיבויים</button>
+        <div id="verList"></div>
+        <div class="confirm-actions" style="margin-top:12px;">
+          <button class="btn ghost" id="cloudOff">ניתוק</button>
+          <button class="btn primary" id="cloudClose2">סגירה</button>
+        </div>`;
+      body.querySelector('#cloudClose2').addEventListener('click', close);
+      body.querySelector('#copyKey').addEventListener('click', ()=>{
+        try{
+          navigator.clipboard.writeText(CLOUD.key);
+          showToast('המפתח הועתק');
+        }catch(e){ showToast('העתיקו ידנית'); }
+      });
+      body.querySelector('#cloudNow').addEventListener('click', async ()=>{
+        await runCloudBackup();
+        showToast(CLOUD.status==='ok' ? 'גובה בהצלחה' : 'הגיבוי נכשל');
+      });
+      body.querySelector('#cloudRestore').addEventListener('click', async ()=>{
+        const ok = await customConfirm('לשחזר את הגיבוי האחרון מהענן? נתונים קיימים באותם חודשים יוחלפו.', 'שחזור');
+        if(ok){ await restoreFromCloud(null); close(); }
+      });
+      body.querySelector('#cloudOff').addEventListener('click', async ()=>{
+        const ok = await customConfirm('לנתק את הגיבוי בענן? הנתונים בשרת יישארו, אך הגיבוי האוטומטי ייפסק.', 'ניתוק', true);
+        if(ok){
+          CLOUD.key = null; CLOUD.pass = null;
+          await dbSet('cloud:key', ''); await dbSet('cloud:pass', '');
+          delete memStore['cloud:key']; delete memStore['cloud:pass'];
+          renderCloudBar(); renderBody();
+        }
+      });
+      body.querySelector('#cloudHistory').addEventListener('click', async ()=>{
+        const list = body.querySelector('#verList');
+        list.innerHTML = '<p class="hint-sm">טוען...</p>';
+        try{
+          const res = await fetch(CLOUD.url.replace(/\/$/,'') + '/api/versions?accountKey=' + encodeURIComponent(CLOUD.key));
+          const out = await res.json();
+          if(!out.ok || !out.versions.length){ list.innerHTML = '<p class="hint-sm">אין גיבויים קודמים</p>'; return; }
+          list.innerHTML = out.versions.slice(0,10).map(v=>{
+            const d = new Date(v.savedAt);
+            return `<div class="ver-item">
+              <span>${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span>
+              <button data-v="${escapeHtml(v.versionId)}">שחזור</button>
+            </div>`;
+          }).join('');
+          list.querySelectorAll('button[data-v]').forEach(b=>{
+            b.addEventListener('click', async ()=>{
+              const ok = await customConfirm('לשחזר את הגיבוי מהתאריך הזה?', 'שחזור');
+              if(ok){ await restoreFromCloud(b.getAttribute('data-v')); close(); }
+            });
+          });
+        }catch(e){ list.innerHTML = '<p class="hint-sm">שגיאה בטעינת ההיסטוריה</p>'; }
+      });
+    }
+  }
+  renderBody();
+}
+
+// ---- Backup / restore ----
+async function collectAllData(){
+  const data = {};
+  if(typeof window.storage !== 'undefined' && window.storage && window.storage.list){
+    try{
+      for(const prefix of ['entries:', 'expenses:', 'locked:', 'cashbox:']){
+        const res = await window.storage.list(prefix, false);
+        if(res && res.keys){
+          for(const k of res.keys){
+            const v = await dbGet(k);
+            if(v !== null && v !== undefined) data[k] = v;
+          }
+        }
+      }
+    }catch(e){}
+  }
+  // on-device store: enumerate EVERY saved month, not just the ones opened this session
+  if(HAS_LS && !(typeof window.storage !== 'undefined' && window.storage)){
+    try{
+      const ls = window.localStorage;
+      for(let i = 0; i < ls.length; i++){
+        const full = ls.key(i);
+        if(full && full.indexOf(LS_PREFIX) === 0){
+          const k = full.slice(LS_PREFIX.length);
+          const v = ls.getItem(full);
+          if(v !== null) data[k] = v;
+        }
+      }
+    }catch(e){}
+  }
+  // session copy is always the freshest (covers a failed write)
+  Object.keys(memStore).forEach(k=>{ data[k] = memStore[k]; });
+  return data;
+}
+
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  const data = await collectAllData();
+  delete data['cloud:key'];
+  delete data['cloud:url'];
+  delete data['cloud:pass'];
+  if(Object.keys(data).length === 0){ showToast('אין נתונים לגיבוי'); return; }
+  const fileName = `income-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const json = JSON.stringify({app:'income-tracker', version:1, data}, null, 2);
+
+  // iPhone: the share sheet ("Save to Files" / AirDrop / iCloud Drive) is the
+  // reliable way out of an installed web app. Plain <a download> often fails there.
+  try{
+    if(typeof File === 'function' && navigator.canShare && navigator.share){
+      const file = new File([json], fileName, {type:'application/json'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:'גיבוי פנקס הכנסות'});
+        showToast('הגיבוי נשמר');
+        return;
+      }
+    }
+  }catch(e){
+    if(e && e.name === 'AbortError') return;   // user closed the share sheet
+    /* otherwise fall through to the download fallback */
+  }
+
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+  showToast('הגיבוי הורד');
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', async (ev)=>{
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const data = parsed && parsed.data ? parsed.data : parsed;
+    if(!data || typeof data !== 'object') throw new Error('bad format');
+    const ok = await customConfirm('לשחזר את הנתונים מהגיבוי? פעולה זו תחליף נתונים קיימים באותם חודשים.', 'שחזור');
+    if(!ok){ ev.target.value = ''; return; }
+    let count = 0;
+    for(const k of Object.keys(data)){
+      if(/^(entries|expenses|locked|cashbox):/.test(k)){
+        await dbSet(k, data[k]);
+        count++;
+      }
+    }
+    await loadMonth();
+    showToast(`שוחזרו ${count} רשומות`);
+  }catch(e){
+    showToast('קובץ הגיבוי אינו תקין');
+  }
+  ev.target.value = '';
+});
+
+document.getElementById('cloudBtn').addEventListener('click', openCloudSheet);
+
+// warn before leaving if a backup hasn't been flushed yet
+window.addEventListener('beforeunload', (e)=>{
+  if(CLOUD.key && CLOUD.pending){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// the app can stay open across midnight: close the month that just ended
+let lastNowKey = ym(new Date());
+document.addEventListener('visibilitychange', async ()=>{
+  if(document.visibilityState !== 'visible') return;
+  const nk = ym(new Date());
+  if(nk === lastNowKey) return;
+  lastNowKey = nk;
+  const closed = await autoCloseMonths();
+  await loadMonth();
+  if(closed.length) showToast(`${monthTitle(closed[closed.length-1])} נסגר אוטומטית`);
+});
+
+// flush any pending backup when the app is backgrounded (important on iPhone)
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'hidden' && CLOUD.key && CLOUD.pending){
+    clearTimeout(CLOUD.timer);
+    runCloudBackup();
+  }
+});
+
+// ================= THEME (Auto / Light / Dark) =================
+const ICON_MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.6 12.1A7.2 7.2 0 017.9 3.4a7.2 7.2 0 108.7 8.7z" fill="currentColor"/></svg>';
+const ICON_SUN  = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 2.4v2M10 15.6v2M2.4 10h2M15.6 10h2M4.6 4.6l1.4 1.4M14 14l1.4 1.4M15.4 4.6L14 6M6 14l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+let themePref = 'auto';   // 'auto' | 'light' | 'dark'
+
+function systemPrefersDark(){
+  try{ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+  catch(e){ return false; }
+}
+function effectiveDark(){
+  return themePref === 'dark' || (themePref === 'auto' && systemPrefersDark());
+}
+function applyTheme(pref){
+  themePref = (pref === 'light' || pref === 'dark') ? pref : 'auto';
+  const root = document.documentElement;
+  if(themePref === 'auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', themePref);
+
+  // keep the browser/status-bar colour in step with the chosen theme
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=> m.remove());
+  const add = (color, media)=>{
+    const m = document.createElement('meta'); m.name = 'theme-color'; m.content = color;
+    if(media) m.media = media; document.head.appendChild(m);
+  };
+  if(themePref === 'auto'){
+    add('#F2F2F7', '(prefers-color-scheme: light)');
+    add('#000000', '(prefers-color-scheme: dark)');
+  } else {
+    add(themePref === 'dark' ? '#000000' : '#F2F2F7');
+  }
+
+  // segmented control + quick button reflect the current state
+  document.querySelectorAll('#themeSeg .method-btn').forEach(b=>{
+    const on = b.getAttribute('data-pref') === themePref;
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const q = document.getElementById('themeQuick');
+  if(q){
+    const dark = effectiveDark();
+    q.innerHTML = dark ? ICON_SUN : ICON_MOON;
+    q.setAttribute('aria-label', dark ? 'מצב יום' : 'מצב לילה');
+  }
+}
+async function setTheme(pref){
+  applyTheme(pref);
+  await dbSet('pref:theme', themePref);
+}
+document.querySelectorAll('#themeSeg .method-btn').forEach(b=>{
+  b.addEventListener('click', ()=> setTheme(b.getAttribute('data-pref')));
+});
+const themeQuickBtn = document.getElementById('themeQuick');
+if(themeQuickBtn) themeQuickBtn.addEventListener('click', ()=> setTheme(effectiveDark() ? 'light' : 'dark'));
+try{
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq && mq.addEventListener) mq.addEventListener('change', ()=>{ if(themePref === 'auto') applyTheme('auto'); });
+}catch(e){}
+
+// ================= FIRST-RUN INSTALL GUIDE (iPhone / Safari) =================
+// iOS never lets a page add itself to the Home Screen, so we show the three taps instead.
+const SHOW_INSTALL_HELPER = true;
+const ICON_SHARE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.2V2.8M6.7 6l3.3-3.3L13.3 6M5.4 8.6H5A1.8 1.8 0 003.2 10.4v5.8A1.8 1.8 0 005 18h10a1.8 1.8 0 001.8-1.8v-5.8A1.8 1.8 0 0015 8.6h-.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function isIOSDevice(){
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandaloneApp(){
+  try{
+    return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }catch(e){ return false; }
+}
+async function renderInstallHelper(){
+  const host = document.getElementById('installHelper');
+  if(!host) return;
+  host.innerHTML = '';
+  if(!SHOW_INSTALL_HELPER || !isIOSDevice() || isStandaloneApp() || location.protocol !== 'https:') return;
+  if((await dbGet('pref:installHelper')) === 'done') return;
+
+  // data typed into a Safari tab does NOT carry over to the installed app (separate storage)
+  const all = await collectAllData();
+  const hasData = Object.keys(all).some(k=> /^(entries|expenses):/.test(k) && all[k] && all[k] !== '[]');
+
+  host.innerHTML = `
+    <div class="install-card" role="region" aria-label="התקנה כאפליקציה">
+      <div class="install-head">
+        <img src="./icon-192.png" alt="" width="44" height="44">
+        <div>
+          <div class="install-title">התקנה כאפליקציה</div>
+          <div class="install-sub">האפליקציה תיפתח גם בלי אינטרנט, והנתונים יישמרו במכשיר.</div>
+        </div>
+      </div>
+      <ol class="install-steps">
+        <li><span>לחץ על <b>שיתוף</b> ${ICON_SHARE} בשורה התחתונה של Safari</span></li>
+        <li><span>בחר <b>״הוספה למסך הבית״</b></span></li>
+        <li><span>לחץ <b>״הוספה״</b>, ופתח את האפליקציה <b>מהאייקון החדש</b></span></li>
+      </ol>
+      <div class="install-warn">${hasData
+        ? 'כבר יש כאן נתונים. לפני ההתקנה לחץ למטה על ״גיבוי לקובץ״, ואחרי ההתקנה ״שחזור מגיבוי״ באפליקציה, כי לאפליקציה המותקנת יש אחסון נפרד מהדפדפן.'
+        : 'חשוב: התקן לפני שמזינים נתונים. לאפליקציה המותקנת יש אחסון נפרד מהדפדפן, ומה שנכתב כאן לא יעבור אליה.'}</div>
+      <div class="install-actions"><button id="installDismiss">הבנתי</button></div>
+    </div>`;
+  document.getElementById('installDismiss').addEventListener('click', async ()=>{
+    host.innerHTML = '';
+    await dbSet('pref:installHelper', 'done');
+  });
+}
+
+// navigation bar shows its hairline once content scrolls beneath it
+(function(){
+  const bar = document.querySelector('.navbar');
+  if(bar) window.addEventListener('scroll', ()=> bar.classList.toggle('scrolled', window.scrollY > 2), {passive:true});
+})();
+
+// register the service worker (only on real http/https origins)
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+(async function init(){
+  applyTheme(await dbGet('pref:theme'));
+  // ask iOS/Android not to evict this app's data under storage pressure
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  }catch(e){}
+
+  const autoClosed = await autoCloseMonths();
+  await loadMonth();
+  if(autoClosed.length) showToast(autoClosed.length === 1 ? `${monthTitle(autoClosed[0])} נסגר אוטומטית` : `${autoClosed.length} חודשים נסגרו אוטומטית`);
+  renderInstallHelper();
+  await loadCloudConfig();
+  renderCloudBar();
+  if(CLOUD.key){
+    // restore from the server only if this device truly has no saved data
+    const all = await collectAllData();
+    const hasLocal = Object.keys(all).some(k=> /^(entries|expenses):/.test(k) && all[k] && all[k] !== '[]');
+    if(!hasLocal) await restoreFromCloud(null);
+    else runCloudBackup();
+  }
+})();
+</script>
+</body>
+</html>
