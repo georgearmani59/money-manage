@@ -872,6 +872,7 @@ function totals(list){
     if(e.method === 'bank'){ bank += amt; transfer += amt; vat += amt * VAT_RATE; }
     else {
       cashAll += amt;
+      if(e.gross) vat += amt * VAT_RATE;        // cash entered "VAT included" is split like a transfer
       if(e.deposited) bank += amt; else cash += amt;
     }
   });
@@ -1000,7 +1001,8 @@ function buildIncomeRows(){
     const amt = Number(e.amount)||0;
     const isBank = e.method === 'bank';
     const dep = !isBank && !!e.deposited;
-    const vat = isBank ? amt * VAT_RATE : 0;
+    const hasVat = isBank || !!e.gross;
+    const vat = hasVat ? amt * VAT_RATE : 0;
     cumInc += amt; cumVat += vat;
     alt = !alt;
     const cls = isBank || dep ? 'bank-cell' : 'cash-cell';
@@ -1008,7 +1010,7 @@ function buildIncomeRows(){
     html += `<tr class="data-row${alt ? ' alt' : ''}">
       <td class="date-cell">${fmtDate(e.date)}</td>
       <td class="${cls} num-sub">${numShort(amt)}<span class="cell-sub">${tag}</span></td>
-      <td class="vat-cell">${isBank ? numShort(vat) : '—'}</td>
+      <td class="vat-cell">${hasVat ? numShort(vat) : '—'}</td>
       <td class="cum-cell">${numShort(cumVat)}</td>
       <td class="cum-cell">${numShort(cumInc)}</td>
       <td class="del-cell">${monthLocked ? ICON.lock : `<button class="del-btn" data-id="${e.id}" data-kind="income" aria-label="מחיקה">${ICON.trash}</button>`}</td></tr>`;
@@ -1169,16 +1171,17 @@ const fGross = document.getElementById('fGross');
 let grossMode = false;      // "the amount I type already includes VAT"
 function enteredAmounts(){
   const v = parseFloat(document.getElementById('fAmount').value) || 0;
-  const useGross = grossMode && sheetKind === 'income' && selectedMethod === 'bank';
+  const useGross = grossMode && sheetKind === 'income';
   const net = useGross ? round2(v / (1 + VAT_RATE)) : v;
   return {entered:v, net, vat: net * VAT_RATE, useGross};
 }
 function updateVatPreview(){
   const a = enteredAmounts();
   saveBtn.classList.toggle('dim', !(a.entered > 0));
-  const show = sheetKind === 'income' && selectedMethod === 'bank';
+  const isInc = sheetKind === 'income';
+  const show = isInc && (selectedMethod === 'bank' || a.useGross);
   vatWrap.style.display = show ? 'flex' : 'none';
-  grossGroup.style.display = show ? '' : 'none';
+  grossGroup.style.display = isInc ? '' : 'none';
   if(show){
     document.getElementById('vatPreviewLbl').textContent = a.useGross ? `ללא מע״מ ${money(a.net)} · מע״מ` : 'מע״מ (18%)';
     document.getElementById('vatPreview').textContent = money(a.vat);
@@ -1535,7 +1538,7 @@ function buildReportPages(keys, months){
     heading('הכנסות', 32, '#1E7B34');
     const incRows = m.inc.map(e=>{
       const amt = Number(e.amount)||0, isBank = e.method === 'bank';
-      return {cells:[fmtDate(e.date), isBank ? 'העברה' : (e.deposited ? 'מזומן · הופקד' : 'מזומן'), (e.gross ? `כולל מע״מ ${numShort(e.gross)}${e.notes ? ' · ' : ''}` : '') + (e.notes || ''), numShort(amt), isBank ? numShort(amt * VAT_RATE) : '—']};
+      return {cells:[fmtDate(e.date), isBank ? 'העברה' : (e.deposited ? 'מזומן · הופקד' : 'מזומן'), (e.gross ? `כולל מע״מ ${numShort(e.gross)}${e.notes ? ' · ' : ''}` : '') + (e.notes || ''), numShort(amt), (isBank || e.gross) ? numShort(amt * VAT_RATE) : '—']};
     });
     incRows.push({bold:true, fill:'#F4F6F9', cells:['סה״כ', '', '', numShort(inc.total), numShort(inc.vat)]});
     table([{label:'תאריך', w:150, align:'right'}, {label:'סוג', w:215, align:'right'}, {label:'הערות', w:355, align:'right'}, {label:'ללא מע״מ (₪)', w:195, align:'center'}, {label:'מע״מ (₪)', w:185, align:'center'}],
